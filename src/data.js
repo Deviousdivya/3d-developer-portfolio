@@ -41,8 +41,8 @@ export const projects = [
     live: "https://bidveda.in/",
     github: null,
     host: "bidveda.in",
-    image: "/projects/bidveda-desk.jpg",
-    tall: "/projects/bidveda-tall.jpg",
+    image: "/projects/bidveda-desk.webp",
+    tall: "/projects/bidveda-tall.webp",
   },
   {
     title: "Smart Roots",
@@ -54,8 +54,8 @@ export const projects = [
     live: "https://smart-roots.vercel.app/",
     github: "https://github.com/Deviousdivya/Smart-roots",
     host: "smart-roots.vercel.app",
-    image: "/projects/smartroots-desk.jpg",
-    tall: "/projects/smartroots-tall.jpg",
+    image: "/projects/smartroots-desk.webp",
+    tall: "/projects/smartroots-tall.webp",
   },
   {
     title: "Venom Snake Detector",
@@ -67,8 +67,8 @@ export const projects = [
     live: "https://venom-snake-dectector.vercel.app/",
     github: "https://github.com/Deviousdivya/VenomSnake-Dectector",
     host: "venom-snake-dectector.vercel.app",
-    image: "/projects/venom-desk.jpg",
-    tall: "/projects/venom-tall.jpg",
+    image: "/projects/venom-desk.webp",
+    tall: "/projects/venom-tall.webp",
   },
   {
     title: "NetGuard AI",
@@ -80,8 +80,8 @@ export const projects = [
     live: null, // no working live deployment yet - the GitHub link is used
     github: "https://github.com/Deviousdivya/netguard",
     host: "github.com/Deviousdivya/netguard",
-    image: "/projects/netguard-desk.jpg",
-    tall: "/projects/netguard-tall.jpg",
+    image: "/projects/netguard-desk.webp",
+    tall: "/projects/netguard-tall.webp",
   },
   {
     title: "Emotional Intelligence System",
@@ -93,8 +93,8 @@ export const projects = [
     live: "https://emotional-intelligence-system.onrender.com/",
     github: "https://github.com/Deviousdivya/Emotional_Intelligence_System",
     host: "emotional-intelligence-system.onrender.com",
-    image: "/projects/emotion-desk.jpg",
-    tall: "/projects/emotion-tall.jpg",
+    image: "/projects/emotion-desk.webp",
+    tall: "/projects/emotion-tall.webp",
   },
 ];
 
