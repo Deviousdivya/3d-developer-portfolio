@@ -59,7 +59,7 @@ The monitors do real work. Clicking a project shows a screenshot of that project
 
 ## ✨ Key Features
 
-- **🎬 Scroll-driven 3D scene**: a real-time WebGL desk built with React Three Fiber and drei, with a camera that glides between sections and reacts to the cursor, plus bloom, vignette and tone mapping for a cinematic finish.
+- **🎬 Scroll-driven 3D scene**: a real-time WebGL desk built with React Three Fiber, with a camera that glides between sections and reacts to the cursor, plus bloom, vignette and tone mapping for a cinematic finish.
 - **🖼️ Real project previews**: click a project card and its live UI opens on the 3D monitor. Desktop screenshots fill the monitor and phone-width full-page captures scroll on the portrait screen.
 - **✉️ Contact form on the monitor**: the last page flies the camera to a screen where the form lives. A looping 3D mouse clicks the Send button, and messages arrive in the inbox through Resend with *reply-to* set to the visitor.
 - **📱 Responsive by design**: separate camera framing for phones and laptops, and the form moves to the portrait monitor on small screens.
@@ -89,9 +89,9 @@ The monitors do real work. Clicking a project shows a screenshot of that project
 ├── api/
 │   └── contact.js             # Serverless endpoint: validates the form, sends via Resend
 ├── public/
-│   ├── projects/              # Desktop (*-desk.jpg) and phone (*-tall.jpg) screenshots per project
+│   ├── projects/              # Desktop (*-desk.webp) and phone (*-tall.webp) screenshots per project
 │   ├── Divya_Bharat_Resume.pdf
-│   └── photo-*.jpg            # Framed photos shown on the desk
+│   └── photo-*.webp           # Framed photos shown on the desk
 ├── src/
 │   ├── data.js                # All portfolio content
 │   ├── three/                 # Scene, Desk, camera keyframes, live screens
@@ -190,10 +190,25 @@ Sends a contact-form message to the configured inbox.
 
 ---
 
+## ⚡ Performance
+
+The scene is real-time 3D, so it is built to do as little work as possible without changing how it looks.
+
+| Area | What it does |
+| :--- | :--- |
+| **Fast first paint** | The 3D stack (three.js, react-three-fiber, post-processing) is a separate chunk that loads right after the page paints. The first load is about 130 KB of gzipped JavaScript instead of about 430 KB, so text and layout appear immediately. |
+| **Frame cap** | The scene renders at most about 60 frames a second. On 120/144 Hz displays it used to draw every refresh and do twice the work. |
+| **Shadows** | The shadow map is the costliest pass and almost nothing in it moves, so it is refreshed every third frame. |
+| **Live screens** | The three canvas-textured screens only redraw while the camera can see them. The code listing is drawn once to an offscreen layer and moved each frame (about 4x less CPU than redrawing the text). |
+| **No layout thrashing** | Section positions are measured once and re-measured only on resize. The accent colour, HUD text and the form overlay are written to the DOM only when their value changes, instead of 60 times a second. |
+| **Images** | Screenshots and photos are WebP at the size they are actually displayed. The phone screenshots are 512 px wide (the texture width), so the decoded images use about half the memory. Total image weight dropped from about 2.1 MB to about 0.8 MB. |
+| **One WebGL context for the contact mouse** | The little 3D mouse on the form is created once and paused when hidden, instead of being rebuilt on every visit. |
+| **Adaptive quality** | Every device starts at full quality. If the measured frame time stays slower than about 40 fps, render resolution and anti-aliasing step down one level at a time, so slower machines stay smooth. |
+
 ## 🎨 Customising
 
 - Edit **`src/data.js`** for text, skills, projects, experience and links.
-- To change a project's preview, replace its screenshots in **`public/projects/`** (desktop `*-desk.jpg`, phone-width full page `*-tall.jpg`).
+- To change a project's preview, replace its screenshots in **`public/projects/`** (desktop `*-desk.webp` at about 1120 px wide, phone-width full page `*-tall.webp` at 512 px wide, which is the width of the monitor texture).
 - Camera stops for each section live in **`src/three/keyframes.js`**.
 - To update the downloadable resume, replace **`public/Divya_Bharat_Resume.pdf`** (keep the same file name).
 
@@ -204,7 +219,7 @@ Sends a contact-form message to the configured inbox.
 | Domain | Technologies |
 | :--- | :--- |
 | **Framework** | React 19, Vite 6 |
-| **3D** | Three.js, React Three Fiber, drei, postprocessing (bloom, vignette, tone mapping) |
+| **3D** | Three.js, React Three Fiber, postprocessing (bloom, vignette, tone mapping) |
 | **Motion** | Motion (Framer Motion), Lenis smooth scroll |
 | **Backend** | Vercel serverless function (`api/contact.js`) |
 | **Email** | Resend REST API |
