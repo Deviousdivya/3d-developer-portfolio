@@ -1,10 +1,9 @@
-import { useFrame, useThree } from "@react-three/fiber";
-import { useTexture } from "@react-three/drei";
+import { useFrame, useLoader, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { world } from "./keyframes";
+import { world, inView } from "./keyframes";
 import { drawMain, drawTerm, drawDash } from "./screens";
 
 const FLOOR_Y = -2.4;
@@ -36,8 +35,8 @@ const blackGlass = <meshPhysicalMaterial color="#040506" roughness={0.1} clearco
 const leather = <meshPhysicalMaterial color="#16171b" roughness={0.58} sheen={1} sheenRoughness={0.5} sheenColor="#4a4d55" />;
 const rubber = <meshStandardMaterial color="#101114" roughness={0.9} />;
 
-/* A canvas texture that redraws itself a few times a second. */
-function useScreen(w, h, draw, fps = 20) {
+/* A canvas texture that redraws itself a few times a second, and not at all while its screen is out of view. */
+function useScreen(w, h, draw, fps = 20, bounds) {
   const o = useMemo(() => {
     const c = document.createElement("canvas");
     c.width = w;
@@ -45,11 +44,12 @@ function useScreen(w, h, draw, fps = 20) {
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 8;
-    return { ctx: c.getContext("2d"), tex, acc: 1 };
+    return { ctx: c.getContext("2d"), tex, acc: 1, center: bounds ? new THREE.Vector3(...bounds.c) : null };
   }, [w, h]);
   useFrame((s, dt) => {
     o.acc += dt;
     if (o.acc < 1 / fps) return;
+    if (o.center && !inView(s.camera, o.center, bounds.r, s.gl.info.render.frame)) return; // off screen: keep the last picture
     o.acc = 0;
     draw(o.ctx, s.clock.elapsedTime, w, h);
     o.tex.needsUpdate = true;
@@ -135,7 +135,15 @@ function Lights() {
     scene.environmentIntensity = 0.55;
     return () => { scene.environment = null; env.dispose(); pm.dispose(); };
   }, [gl, scene]);
+  // The shadow map is the most expensive pass and almost nothing in it moves, so refresh it every third frame.
+  useEffect(() => {
+    gl.shadowMap.autoUpdate = false;
+    gl.shadowMap.needsUpdate = true;
+    return () => { gl.shadowMap.autoUpdate = true; };
+  }, [gl]);
+  const shadowTick = useRef(0);
   useFrame(() => {
+    if (shadowTick.current++ % 3 === 0) gl.shadowMap.needsUpdate = true;
     const m = world.mouse;
     cursor.current.position.set(m.x * 4.2 + world.look.x * 0.6, 1.5 - m.y * 1.5, 3.2);
   });
@@ -246,11 +254,16 @@ function Monitor({ w, h, pos, rot = [0, 0, 0], tex, glow = 0, formKey, formW }) 
   const { camera, size } = useThree();
   // The contact form is a real HTML form pinned onto this screen: its four corners follow the
   // screen's four corners (a perspective transform), so it sits "on" the display and stays usable.
+  const formEl = useRef(null);
   useFrame(() => {
-    const el = document.getElementById("screen-form");
-    if (!el || !formKey) return;
+    if (!formKey) return;
+    if (!formEl.current || !formEl.current.isConnected) formEl.current = document.getElementById("screen-form");
+    const el = formEl.current;
+    if (!el) return;
     const active = (world.compact ? "term" : "main") === formKey;
     if (!active) return;
+    // last-written values live on the element, so the two monitors share them
+    const c = el.__c || (el.__c = {});
     const W = formW, H = Math.round((formW * h) / w);
     if (el.dataset.key !== formKey) {
       el.dataset.key = formKey;
@@ -258,9 +271,12 @@ function Monitor({ w, h, pos, rot = [0, 0, 0], tex, glow = 0, formKey, formW }) 
       el.style.height = H + "px";
     }
     const vis = world.formT;
-    el.style.opacity = vis.toFixed(3);
-    el.style.pointerEvents = vis > 0.85 ? "auto" : "none";
-    el.style.visibility = vis < 0.01 ? "hidden" : "visible";
+    const op = vis.toFixed(3);
+    if (c.op !== op) { c.op = op; el.style.opacity = op; }
+    const pe = vis > 0.85 ? "auto" : "none";
+    if (c.pe !== pe) { c.pe = pe; el.style.pointerEvents = pe; }
+    const vs = vis < 0.01 ? "hidden" : "visible";
+    if (c.vs !== vs) { c.vs = vs; el.style.visibility = vs; }
     if (vis < 0.01) return;
     grp.current.updateWorldMatrix(true, false);
     camera.updateMatrixWorld();
@@ -268,14 +284,15 @@ function Monitor({ w, h, pos, rot = [0, 0, 0], tex, glow = 0, formKey, formW }) 
     [[-hw, hh], [hw, hh], [hw, -hh], [-hw, -hh]].forEach(([x, y], i) => {
       corners[i].set(x, y, z).applyMatrix4(grp.current.matrixWorld).project(camera);
     });
-    const P = corners.map((c) => [((c.x + 1) / 2) * size.width, ((1 - c.y) / 2) * size.height]);
+    const P = corners.map((c2) => [((c2.x + 1) / 2) * size.width, ((1 - c2.y) / 2) * size.height]);
     const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = P;
     const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3;
     const dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
     const den = dx1 * dy2 - dx2 * dy1;
     const g = (dx3 * dy2 - dx2 * dy3) / den, hh2 = (dx1 * dy3 - dx3 * dy1) / den;
     const a = x1 - x0 + g * x1, b = x3 - x0 + hh2 * x3, d = y1 - y0 + g * y1, e = y3 - y0 + hh2 * y3;
-    el.style.transform = `matrix3d(${a / W},${d / W},0,${g / W},${b / H},${e / H},0,${hh2 / H},0,0,1,0,${x0},${y0},0,1)`;
+    const tr = `matrix3d(${a / W},${d / W},0,${g / W},${b / H},${e / H},0,${hh2 / H},0,0,1,0,${x0},${y0},0,1)`;
+    if (c.tr !== tr) { c.tr = tr; el.style.transform = tr; }
   });
   return (
     <group ref={grp} position={[pos[0], cy, pos[2]]} rotation={rot}>
@@ -309,7 +326,7 @@ function Monitor({ w, h, pos, rot = [0, 0, 0], tex, glow = 0, formKey, formW }) 
 }
 
 function Laptop({ pos, rot }) {
-  const tex = useScreen(640, 420, drawDash, 16);
+  const tex = useScreen(640, 420, drawDash, 16, { c: [pos[0], pos[1] + 0.4, pos[2]], r: 0.95 });
   return (
     <group position={pos} rotation={rot}>
       <RBox args={[1.1, 0.024, 0.76, 0.012]} position={[0, 0.012, 0]} castShadow>{alu}</RBox>
@@ -837,7 +854,7 @@ function Blob({ pos, size, rot = 0, y = 0.0025, opacity = 0.7 }) {
 
 /* ---------- framed photograph: walnut frame, brass liner, cream mat, glass ---------- */
 function PhotoFrame({ pos, rot = 0, w, h, border, photo, src, lean = 0.2 }) {
-  const tex = useTexture(src);
+  const tex = useLoader(THREE.TextureLoader, src);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
   const geo = useMemo(() => {
@@ -891,8 +908,8 @@ function PhotoFrame({ pos, rot = 0, w, h, border, photo, src, lean = 0.2 }) {
 
 /* ---------- the whole set ---------- */
 export default function Desk() {
-  const main = useScreen(1100, 470, drawMain, 20);
-  const term = useScreen(512, 800, drawTerm, 14);
+  const main = useScreen(1100, 470, drawMain, 20, { c: [0, 0.975, -0.55], r: 1.5 });
+  const term = useScreen(512, 800, drawTerm, 14, { c: [-1.95, 1.2, -0.35], r: 1.0 });
   return (
     <>
       <color attach="background" args={["#0a0d12"]} />
@@ -912,8 +929,8 @@ export default function Desk() {
       <Notebook pos={[-0.95, 0, 1.0]} />
       <BookStack pos={[3.1, 0, -0.5]} />
       {/* your two photographs */}
-      <PhotoFrame pos={[-0.55, 0, 0.3]} rot={0.3} w={0.36} h={0.46} border={0.036} photo={[0.23, 0.2875]} src="/photo-portrait.jpg" />
-      <PhotoFrame pos={[1.22, 0, -0.18]} rot={-0.32} w={0.4} h={0.52} border={0.036} photo={[0.26, 0.3467]} src="/photo-beach.jpg" />
+      <PhotoFrame pos={[-0.55, 0, 0.3]} rot={0.3} w={0.36} h={0.46} border={0.036} photo={[0.23, 0.2875]} src="/photo-portrait.webp" />
+      <PhotoFrame pos={[1.22, 0, -0.18]} rot={-0.32} w={0.4} h={0.52} border={0.036} photo={[0.26, 0.3467]} src="/photo-beach.webp" />
       {/* soft contact shadows */}
       <Blob pos={[0.1, 0, 0.62]} size={[1.6, 0.75]} y={0.0125} opacity={0.6} />
       <Blob pos={[-1.15, 0, 0.5]} size={[0.6, 0.6]} />
