@@ -3,27 +3,29 @@ import { motion } from "motion/react";
 import Reveal from "../components/Reveal";
 import { SplitText, Tilt } from "../components/Interact";
 import { projects } from "../data";
-import { landingDataURL } from "../three/screens";
-import { world } from "../three/keyframes";
+// The 3D modules are imported on demand so this section does not pull three.js into the first load.
+const setSelected = (v) => import("../three/keyframes").then(({ world }) => { world.selected = v; });
 
 // Each card shows the real UI of the project (screenshot of the live site); if there is none yet, a drawn preview
 function Preview({ p }) {
-  const [src, setSrc] = useState(() => p.image || landingDataURL(p));
+  const [src, setSrc] = useState(p.image || "");
   useEffect(() => {
     if (p.image) return;
-    document.fonts?.ready.then(() => setSrc(landingDataURL(p)));
+    let alive = true;
+    Promise.all([import("../three/screens"), document.fonts?.ready]).then(([m]) => alive && setSrc(m.landingDataURL(p)));
+    return () => { alive = false; };
   }, [p]);
-  return <img src={src} alt={`${p.title} UI`} loading="lazy" />;
+  return src ? <img src={src} alt={`${p.title} UI`} loading="lazy" decoding="async" /> : null;
 }
 
 export default function Projects() {
   const [active, setActive] = useState(-1);
   const pick = (i) => {
     const next = active === i ? -1 : i;
-    world.selected = next; // the tall 3D monitor opens this project's real UI
+    setSelected(next); // the tall 3D monitor opens this project's real UI
     setActive(next);
   };
-  useEffect(() => () => { world.selected = -1; }, []);
+  useEffect(() => () => { setSelected(-1); }, []);
 
   return (
     <section id="projects" className="section right">

@@ -1,5 +1,4 @@
-import { useEffect } from "react";
-import Scene from "./three/Scene";
+import { lazy, Suspense, useEffect, useState } from "react";
 import Navbar from "./sections/Navbar";
 import Hero from "./sections/Hero";
 import About from "./sections/About";
@@ -11,14 +10,28 @@ import { profile, socials } from "./data";
 import ScreenForm from "./components/ScreenForm";
 import { startSmoothScroll } from "./smooth";
 
+// The 3D scene (three.js + post-processing) is the heavy part of the page. It is loaded as its own chunk and mounted
+// once the page has painted, so the text and layout appear straight away instead of waiting on WebGL start-up.
+const loadScene = () => import("./three/Scene");
+const Scene = lazy(loadScene);
+
 export default function App() {
+  const [showScene, setShowScene] = useState(false);
   useEffect(() => {
     startSmoothScroll();
+    loadScene(); // start downloading right away
+    const show = () => setShowScene(true);
+    const id = window.requestIdleCallback ? window.requestIdleCallback(show, { timeout: 500 }) : window.setTimeout(show, 150);
+    return () => (window.cancelIdleCallback ? window.cancelIdleCallback(id) : window.clearTimeout(id));
   }, []);
 
   return (
     <>
-      <Scene />
+      {showScene && (
+        <Suspense fallback={null}>
+          <Scene />
+        </Suspense>
+      )}
       <div className="vignette" />
       <ScreenForm />
       <Navbar />

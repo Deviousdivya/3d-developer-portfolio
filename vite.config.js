@@ -30,5 +30,27 @@ function contactApi(env) {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
-  return { plugins: [react(), contactApi(env)] };
+  return {
+    plugins: [react(), contactApi(env)],
+    build: {
+      // split the big libraries so the page code loads first and the libraries cache independently
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            const marker = "node_modules/";
+            const at = id.lastIndexOf(marker);
+            if (at < 0) return;
+            // package name, e.g. "three" or "@react-three/fiber"
+            const parts = id.slice(at + marker.length).split("/");
+            const pkg = parts[0].startsWith("@") ? parts[0] + "/" + parts[1] : parts[0];
+            // the 3D stack (three.js + react-three-fiber and its helpers) is only needed by the scene
+            if (["three", "@react-three/fiber", "react-reconciler", "its-fine", "zustand", "suspend-react", "react-use-measure", "debounce", "use-sync-external-store"].includes(pkg)) return "three";
+            if (["postprocessing", "@react-three/postprocessing"].includes(pkg)) return "postfx";
+            if (["react", "react-dom", "scheduler"].includes(pkg)) return "react";
+            if (["motion", "motion-dom", "motion-utils", "framer-motion"].includes(pkg)) return "motion";
+          },
+        },
+      },
+    },
+  };
 });

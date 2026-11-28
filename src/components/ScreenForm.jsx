@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { profile, socials } from "../data";
-import SendMouse from "./SendMouse";
+const SendMouse = lazy(() => import("./SendMouse")); // its own chunk, with three.js, loaded after the page is up
 
 // The contact form. It is pinned onto the 3D monitor's screen by Desk.jsx (position + perspective come from
 // the monitor), so on the last page the visitor writes to you directly on the display.
@@ -42,7 +42,7 @@ export default function ScreenForm() {
       </div>
       <div className="sf-body">
         <aside className="sf-side">
-          <div className="sf-avatar"><img src="/photo-face.jpg" alt={profile.name} /></div>
+          <div className="sf-avatar"><img src="/photo-face.webp" alt={profile.name} /></div>
           <div className="sf-who">
             <h3>{profile.name}</h3>
             <p>{profile.title}</p>
@@ -85,7 +85,9 @@ export default function ScreenForm() {
               <button id="sf-send" className="sf-send" type="submit" disabled={status === "sending"}>
                 {status === "sending" ? "Sending…" : status === "sent" ? "Sent ✓" : "Send message →"}
               </button>
-              <SendMouse />
+              <Suspense fallback={null}>
+                <SendMouse />
+              </Suspense>
             </span>
           </div>
         </form>
