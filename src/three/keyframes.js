@@ -37,12 +37,10 @@ const SCREENS = {
   term: { c: new THREE.Vector3(-1.95 + Math.sin(0.5) * 0.0266, 1.2, -0.35 + Math.cos(0.5) * 0.0266), n: new THREE.Vector3(Math.sin(0.5), 0, Math.cos(0.5)), w: 0.9, h: 1.4 },
 };
 const _cf = { cam: new THREE.Vector3(), look: new THREE.Vector3() };
-function contactFrame(compact) {
+function contactFrame(compact, reserved) {
   const sc = compact ? SCREENS.term : SCREENS.main;
   const vw = window.innerWidth, vh = window.innerHeight, aspect = vw / vh;
   const tan = Math.tan(THREE.MathUtils.degToRad(compact ? 44 : 40) / 2);
-  const cap = document.querySelector(".contact-caption"), ft = document.querySelector(".footer");
-  const reserved = (cap ? cap.offsetHeight : 70) + (ft ? ft.offsetHeight : 70) + 28;
   const top = 66;
   const band = Math.max(120, vh - top - reserved);
   const d = Math.max((sc.h * vh) / (band * 0.96 * 2 * tan), sc.w / (0.94 * 2 * tan * aspect));
@@ -76,19 +74,43 @@ export const world = {
   vel: 0, // scroll speed (px/s), smoothed
 };
 
-let els = null;
-export function sampleScroll() {
-  if (!els) els = KEYFRAMES.map((k) => document.getElementById(k.id));
-  if (els.some((e) => !e)) {
-    els = null;
-    return false;
-  }
-  world.compact = isCompact();
-  const mid = window.scrollY + window.innerHeight / 2;
+// Section positions only change when the layout does (resize, fonts, content), not on every scroll tick, so they are
+// measured once and re-measured on demand. Reading layout every frame forced the browser to recalculate styles each time.
+let layout = null;
+let layoutDirty = true;
+let observer = null;
+export function invalidateLayout() {
+  layoutDirty = true;
+}
+function readLayout() {
+  if (!layoutDirty && layout) return layout;
+  const els = KEYFRAMES.map((k) => document.getElementById(k.id));
+  if (els.some((e) => !e)) return null;
+  const sy = window.scrollY;
   const centers = els.map((el) => {
     const r = el.getBoundingClientRect();
-    return r.top + window.scrollY + r.height / 2;
+    return r.top + sy + r.height / 2;
   });
+  const cap = document.querySelector(".contact-caption"), ft = document.querySelector(".footer");
+  layout = { centers, reserved: (cap ? cap.offsetHeight : 70) + (ft ? ft.offsetHeight : 70) + 28 };
+  layoutDirty = false;
+  if (!observer) {
+    window.addEventListener("resize", invalidateLayout, { passive: true });
+    window.addEventListener("load", invalidateLayout);
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(invalidateLayout);
+      observer.observe(document.body);
+    } else observer = true;
+  }
+  return layout;
+}
+
+export function sampleScroll() {
+  const lay = readLayout();
+  if (!lay) return false;
+  world.compact = isCompact();
+  const mid = window.scrollY + window.innerHeight / 2;
+  const centers = lay.centers;
   let i = 0;
   while (i < centers.length - 2 && mid > centers[i + 1]) i++;
   const j = Math.min(i + 1, KEYFRAMES.length - 1);
@@ -96,7 +118,7 @@ export function sampleScroll() {
   const b = KEYFRAMES[j];
   const t = smooth(THREE.MathUtils.clamp((mid - centers[i]) / Math.max(1, centers[j] - centers[i]), 0, 1));
 
-  const cf = (a.id === "contact" || b.id === "contact") ? contactFrame(world.compact) : null;
+  const cf = (a.id === "contact" || b.id === "contact") ? contactFrame(world.compact, lay.reserved) : null;
   const ca = a.id === "contact" ? cf.cam : world.compact ? a.p.cam : a.cam, la = a.id === "contact" ? cf.look : world.compact ? a.p.look : a.look;
   const cb = b.id === "contact" ? cf.cam : world.compact ? b.p.cam : b.cam, lb = b.id === "contact" ? cf.look : world.compact ? b.p.look : b.look;
   world.tCam.copy(ca).lerp(cb, t);
@@ -115,4 +137,20 @@ export function blendWorld(dt) {
   world.look.lerp(world.tLook, k);
   world.accent.lerp(world.tAccent, 1 - Math.exp(-4 * dt));
   world.formT = THREE.MathUtils.damp(world.formT, world.formTarget, 5, dt);
+}
+
+// Is a sphere inside the camera view? Used to skip redrawing screens nobody can see.
+const _frustum = new THREE.Frustum();
+const _pv = new THREE.Matrix4();
+const _sphere = new THREE.Sphere();
+let _frameId = -1;
+export function inView(camera, center, radius, frameId) {
+  if (frameId !== _frameId) {
+    camera.updateMatrixWorld();
+    _pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    _frustum.setFromProjectionMatrix(_pv);
+    _frameId = frameId;
+  }
+  _sphere.set(center, radius);
+  return _frustum.intersectsSphere(_sphere);
 }
