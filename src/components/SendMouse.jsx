@@ -186,19 +186,24 @@ function MouseModel({ rig }) {
 
 export default function SendMouse() {
   const rig = useRef();
-  const [show, setShow] = useState(false);
-  // only create the 3D view once the form has appeared on the monitor
+  const [show, setShow] = useState(false); // the form is currently on the monitor
+  const [created, setCreated] = useState(false); // ...and has been at least once
+  // Create the 3D view the first time the form appears, then keep it and only pause it while the form is hidden.
+  // (Creating a WebGL context is expensive; doing it on every scroll back to the contact section made that stutter.)
   useEffect(() => {
     const id = setInterval(() => {
       const f = document.getElementById("screen-form");
-      setShow(!!f && parseFloat(f.style.opacity || "0") > 0.5);
+      const on = !!f && parseFloat(f.style.opacity || "0") > 0.5;
+      setShow(on);
+      if (on) setCreated(true);
     }, 400);
     return () => clearInterval(id);
   }, []);
   return (
     <div ref={rig} className="send-mouse" style={{ width: W, height: H, opacity: 0 }} aria-hidden="true">
-      {show && (
+      {created && (
         <Canvas
+          frameloop={show ? "always" : "never"}
           orthographic
           camera={{ zoom: 42, position: [0, 0, 10], near: 0.1, far: 50 }}
           dpr={[1, 2]}
