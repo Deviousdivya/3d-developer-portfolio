@@ -60,6 +60,39 @@ async function deploy(branch = "main") {
   .split("\n")
   .map(tokenize);
 
+/* The listing itself is static - only its scroll position moves - so it is drawn to an offscreen layer once
+   (after the mono font has loaded) and each frame just blits that layer, instead of re-drawing ~600 text runs. */
+const LH = 22, CW = 8.4, TOTAL = CODE.length * LH, PAD = 24;
+let codeLayer = null, codeRequested = false;
+function getCodeLayer() {
+  if (codeLayer || codeRequested) return codeLayer;
+  codeRequested = true;
+  const build = () => {
+    const c = document.createElement("canvas");
+    c.width = 760;
+    c.height = TOTAL + PAD;
+    const x = c.getContext("2d");
+    x.font = "14px 'JetBrains Mono', monospace";
+    for (let i = 0; i < CODE.length; i++) {
+      const y = PAD + i * LH; // baseline
+      x.fillStyle = "#3b4658";
+      x.fillText(String(i + 1).padStart(2, " "), 164, y);
+      let px = 204;
+      for (const [txt, col] of CODE[i]) {
+        if (col) {
+          x.fillStyle = col;
+          x.fillText(txt, px, y);
+        }
+        px += txt.length * CW;
+      }
+    }
+    codeLayer = c;
+  };
+  const ready = document.fonts && document.fonts.load ? document.fonts.load("14px 'JetBrains Mono'") : Promise.resolve();
+  ready.then(build, build);
+  return null;
+}
+
 const FILES = ["▾ src", "   App.tsx", "   desk.ts", "   hooks.ts", "▾ api", "   routes.ts", "   db.ts", "  package.json", "  README.md"];
 
 export function drawMain(ctx, t, w, h) {
@@ -107,20 +140,27 @@ export function drawMain(ctx, t, w, h) {
   ctx.clip();
   ctx.fillStyle = rgba(0.07);
   ctx.fillRect(150, h / 2 - 15, w - 150 - 96, lh); // current line
-  ctx.font = "14px 'JetBrains Mono', monospace";
-  for (let k = 0; k < 2; k++) {
-    for (let i = 0; i < CODE.length; i++) {
-      const y = 52 + i * lh - off + k * total;
-      if (y < 36 || y > h) continue;
-      ctx.fillStyle = "#3b4658";
-      ctx.fillText(String(i + 1).padStart(2, " "), 164, y);
-      let x = 204;
-      for (const [txt, col] of CODE[i]) {
-        if (col) {
-          ctx.fillStyle = col;
-          ctx.fillText(txt, x, y);
+  const layer = getCodeLayer();
+  if (layer) {
+    const base = Math.round(52 - PAD - off);
+    for (let k = 0; k < 2; k++) ctx.drawImage(layer, 0, base + k * total);
+  } else {
+    // font not ready yet: draw the listing directly, exactly as before
+    ctx.font = "14px 'JetBrains Mono', monospace";
+    for (let k = 0; k < 2; k++) {
+      for (let i = 0; i < CODE.length; i++) {
+        const y = 52 + i * lh - off + k * total;
+        if (y < 36 || y > h) continue;
+        ctx.fillStyle = "#3b4658";
+        ctx.fillText(String(i + 1).padStart(2, " "), 164, y);
+        let x = 204;
+        for (const [txt, col] of CODE[i]) {
+          if (col) {
+            ctx.fillStyle = col;
+            ctx.fillText(txt, x, y);
+          }
+          x += txt.length * cw;
         }
-        x += txt.length * cw;
       }
     }
   }
