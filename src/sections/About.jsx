@@ -1,41 +1,32 @@
-import { useRef } from "react";
-import { motion, useScroll, useTransform } from "motion/react";
 import Reveal from "../components/Reveal";
-import { CountUp, SplitText, Tilt } from "../components/Interact";
-import { profile } from "../data";
 
 export default function About() {
-  const ref = useRef(null);
-  // the card drifts upward slower than the page = depth while you scroll
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], [90, -90]);
-  const rot = useTransform(scrollYProgress, [0, 0.5, 1], [6, 0, -4]);
-
   return (
-    <section id="about" ref={ref} className="section right">
-      <motion.div className="panel" style={{ y, rotateZ: rot }}>
-        <Tilt className="glass" max={4}>
-          <Reveal>
-            <p className="eyebrow">01 — About</p>
-          </Reveal>
-          <SplitText className="title" text="Building smart, interactive web products." />
-          {profile.bio.map((p, i) => (
-            <Reveal key={i} delay={0.15 + i * 0.12}>
-              <p className="body">{p}</p>
-            </Reveal>
-          ))}
-          <div className="stats">
-            {profile.stats.map((s, i) => (
-              <Reveal key={s.label} delay={0.3 + i * 0.1} y={30}>
-                <div className="stat">
-                  <CountUp value={s.value} />
-                  <span>{s.label}</span>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </Tilt>
-      </motion.div>
+    <section id="about" className="section right">
+      <div className="note">
+        <Reveal>
+          <h2 className="note-title">
+            I like building things that <em>work end to end.</em>
+          </h2>
+        </Reveal>
+        <Reveal delay={0.08}>
+          <p>
+            I&rsquo;m doing my B.Tech in Computer Science at KIET, Ghaziabad. Most of what I know I picked up by building: a React front-end here, a Django
+            API there, now and then a machine-learning model behind it.
+          </p>
+        </Reveal>
+        <Reveal delay={0.16}>
+          <p>
+            Right now I&rsquo;m a full-stack intern at Sarthi EPC, where I also write scrapers. Before that I spent three months as an SDE intern at StudyDekho. I
+            built the Partial Builder for BidVeda, and I&rsquo;ve reached the finals of two national hackathons.
+          </p>
+        </Reveal>
+        <Reveal delay={0.24}>
+          <p className="note-facts">
+            10+ projects shipped<span>/</span>2 internships<span>/</span>2 national hackathon finals<span>/</span>2 years in my college&rsquo;s DevOps club
+          </p>
+        </Reveal>
+      </div>
     </section>
   );
 }

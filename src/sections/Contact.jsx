@@ -13,14 +13,14 @@ export default function Contact() {
         viewport={{ amount: 0.5 }}
         transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
       >
-        <h2 className="cc-title">Let's build something together.</h2>
+        <h2 className="cc-title">Say hello.</h2>
         <p className="cc-sub">
-          Write to me on the screen above or at <a href={`mailto:${profile.email}`}>{profile.email}</a>
+          Use the form on the screen, or email <a href={`mailto:${profile.email}`}>{profile.email}</a>
         </p>
         <div className="cc-links">
-          <a href="/Divya_Bharat_Resume.pdf" download="Divya_Bharat_Resume.pdf">Resume ↓</a>
-          {socials.map((s) => (
-            <a key={s.name} href={s.href} target={s.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">{s.name} ↗</a>
+          <a href="/Divya_Bharat_Resume.pdf" download="Divya_Bharat_Resume.pdf">Résumé</a>
+          {socials.filter((s) => s.name !== "Email").map((s) => (
+            <a key={s.name} href={s.href} target="_blank" rel="noreferrer">{s.name}</a>
           ))}
         </div>
       </motion.div>
