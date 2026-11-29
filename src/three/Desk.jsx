@@ -135,15 +135,7 @@ function Lights() {
     scene.environmentIntensity = 0.55;
     return () => { scene.environment = null; env.dispose(); pm.dispose(); };
   }, [gl, scene]);
-  // The shadow map is the most expensive pass and almost nothing in it moves, so refresh it every third frame.
-  useEffect(() => {
-    gl.shadowMap.autoUpdate = false;
-    gl.shadowMap.needsUpdate = true;
-    return () => { gl.shadowMap.autoUpdate = true; };
-  }, [gl]);
-  const shadowTick = useRef(0);
   useFrame(() => {
-    if (shadowTick.current++ % 3 === 0) gl.shadowMap.needsUpdate = true;
     const m = world.mouse;
     cursor.current.position.set(m.x * 4.2 + world.look.x * 0.6, 1.5 - m.y * 1.5, 3.2);
   });
@@ -246,6 +238,22 @@ function Shelf({ pos }) {
   );
 }
 
+/* The black glass sits fully behind the picture, so only its border is ever visible. Drawing just that border (instead of a
+   full-size glossy panel hidden under the screen) looks identical and avoids shading every pixel of the display twice. */
+const frameCache = new Map();
+function glassFrame(ow, oh, iw, ih) {
+  const k = [ow, oh, iw, ih].join();
+  if (!frameCache.has(k)) {
+    const sh = new THREE.Shape();
+    sh.moveTo(-ow / 2, -oh / 2); sh.lineTo(ow / 2, -oh / 2); sh.lineTo(ow / 2, oh / 2); sh.lineTo(-ow / 2, oh / 2); sh.closePath();
+    const hole = new THREE.Path();
+    hole.moveTo(-iw / 2, -ih / 2); hole.lineTo(-iw / 2, ih / 2); hole.lineTo(iw / 2, ih / 2); hole.lineTo(iw / 2, -ih / 2); hole.closePath();
+    sh.holes.push(hole);
+    frameCache.set(k, new THREE.ShapeGeometry(sh));
+  }
+  return frameCache.get(k);
+}
+
 /* ---------- display: brushed-aluminium, thin black bezel, slim stand ---------- */
 const corners = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
 function Monitor({ w, h, pos, rot = [0, 0, 0], tex, glow = 0, formKey, formW }) {
@@ -299,8 +307,7 @@ function Monitor({ w, h, pos, rot = [0, 0, 0], tex, glow = 0, formKey, formW }) 
       {/* aluminium housing */}
       <RBox args={[w + 0.07, h + 0.07, 0.05, 0.016]} castShadow>{alu}</RBox>
       {/* black glass with a thin border, then the picture */}
-      <mesh position={[0, 0, 0.0256]}>
-        <planeGeometry args={[w + 0.04, h + 0.04]} />
+      <mesh position={[0, 0, 0.0256]} geometry={glassFrame(w + 0.04, h + 0.04, w - 0.004, h - 0.004)}>
         {blackGlass}
       </mesh>
       <mesh position={[0, 0, 0.0262]}>
@@ -338,8 +345,7 @@ function Laptop({ pos, rot }) {
       </RBox>
       <group position={[0, 0.024, -0.37]} rotation-x={-0.3}>
         <RBox args={[1.1, 0.72, 0.014, 0.012]} position={[0, 0.36, 0]} castShadow>{alu}</RBox>
-        <mesh position={[0, 0.36, 0.0076]}>
-          <planeGeometry args={[1.06, 0.68]} />
+        <mesh position={[0, 0.36, 0.0076]} geometry={glassFrame(1.06, 0.68, 0.996, 0.626)}>
           {blackGlass}
         </mesh>
         <mesh position={[0, 0.36, 0.0082]}>
