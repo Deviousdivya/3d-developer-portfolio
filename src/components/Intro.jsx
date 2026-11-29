@@ -84,32 +84,39 @@ export default function Intro({ onDone }) {
 
   return (
     <div className={"intro is-" + phase} role="dialog" aria-label="Starting up">
-      <i className="intro-cam" aria-hidden="true" />
+      <div className="laptop">
+        <div className="lid">
+          <div className="bezel">
+            <i className="intro-cam" aria-hidden="true" />
+            <div className="screen">
+              <div className="boot" aria-hidden={phase !== "boot"}>
+                <div className="boot-mark">D</div>
+                <ul className="boot-log">
+                  {LINES.slice(0, shown).map(([text, ok]) => (
+                    <li key={text}>
+                      <span>{text}</span>
+                      {ok && <b>{ok}</b>}
+                    </li>
+                  ))}
+                </ul>
+                <div className="boot-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+                  <span style={{ width: pct + "%" }} />
+                </div>
+                <p className="boot-pct">{pct < 100 ? `starting up… ${pct}%` : "ready"}</p>
+              </div>
 
-      <div className="boot" aria-hidden={phase !== "boot"}>
-        <div className="boot-mark">D</div>
-        <ul className="boot-log">
-          {LINES.slice(0, shown).map(([text, ok]) => (
-            <li key={text}>
-              <span>{text}</span>
-              {ok && <b>{ok}</b>}
-            </li>
-          ))}
-        </ul>
-        <div className="boot-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-          <span style={{ width: pct + "%" }} />
+              <div className="welcome">
+                <img src="/photo-portrait.webp" alt="Divya Bharat" />
+                <div className="welcome-shade" />
+                <div className="welcome-text">
+                  <h1>Welcome</h1>
+                  <p className="welcome-sub">I&rsquo;m Divya Bharat &nbsp;·&nbsp; full-stack developer</p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-        <p className="boot-pct">{pct < 100 ? `starting up… ${pct}%` : "ready"}</p>
-      </div>
-
-      <div className="welcome">
-        <img src="/photo-portrait.webp" alt="Divya Bharat" />
-        <div className="welcome-shade" />
-        <div className="welcome-text">
-          <p className="welcome-hi">welcome</p>
-          <h1>Divya Bharat</h1>
-          <p className="welcome-sub">Full-stack developer · Ghaziabad, India</p>
-        </div>
+        <div className="deck" aria-hidden="true"><span /></div>
       </div>
 
       {phase !== "out" && (
