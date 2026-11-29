@@ -186,6 +186,53 @@ export function drawMain(ctx, t, w, h) {
   ctx.font = "600 12px 'JetBrains Mono', monospace";
   ctx.fillText("⎇ main   ✓ 0 errors   ⚡ build passing", 14, h - 9);
   ctx.fillText(`Ln ${24 + (Math.floor(t * 2) % 9)}, Col ${12 + (Math.floor(t * 3) % 20)}    TypeScript React    UTF-8`, w - 380, h - 9);
+  photoOverlay(ctx, w, h, "main");
+}
+
+
+/* ---------- intro: the two photographs fill the monitors for a few seconds after the boot screen ---------- */
+const PHOTO_HOLD = 7000, PHOTO_FADE = 900;
+function photoMix() {
+  const t0 = world.photoT0;
+  if (!t0) return 0;
+  const e = performance.now() - t0;
+  return Math.max(0, Math.min(1, e / 700) * Math.min(1, (PHOTO_HOLD + PHOTO_FADE - e) / PHOTO_FADE));
+}
+function cover(c, im, x, y, w, h, py = 0.3) {
+  const k = Math.max(w / im.naturalWidth, h / im.naturalHeight);
+  const sw = w / k, sh = h / k;
+  c.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) * py, sw, sh, x, y, w, h);
+}
+function photoOverlay(ctx, w, h, kind) {
+  const m = photoMix();
+  if (m <= 0.001) return;
+  const a = getImg("/photo-portrait.webp"), b = getImg("/photo-beach.webp");
+  if (!a || !b) return;
+  ctx.save();
+  ctx.globalAlpha = m;
+  ctx.fillStyle = "#07090e";
+  ctx.fillRect(0, 0, w, h);
+  if (kind === "main") {
+    const pad = 22, gap = 18, pw = (w - pad * 2 - gap) / 2;
+    ctx.save(); rr(ctx, pad, pad, pw, h - pad * 2, 14); ctx.clip(); cover(ctx, a, pad, pad, pw, h - pad * 2, 0.18); ctx.restore();
+    ctx.save(); rr(ctx, pad + pw + gap, pad, pw, h - pad * 2, 14); ctx.clip(); cover(ctx, b, pad + pw + gap, pad, pw, h - pad * 2, 0.2); ctx.restore();
+  } else {
+    cover(ctx, a, 0, 0, w, h, 0.12);
+  }
+  const g = ctx.createLinearGradient(0, h * 0.62, 0, h);
+  g.addColorStop(0, "rgba(5,7,12,0)");
+  g.addColorStop(1, "rgba(5,7,12,0.88)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, h * 0.62, w, h * 0.38);
+  ctx.fillStyle = "#f1f3fb";
+  ctx.textAlign = kind === "main" ? "center" : "left";
+  ctx.font = `800 ${kind === "main" ? 38 : 34}px 'Bricolage Grotesque', 'IBM Plex Sans', sans-serif`;
+  ctx.fillText("Divya Bharat", kind === "main" ? w / 2 : 26, h - (kind === "main" ? 44 : 56));
+  ctx.fillStyle = "#9aa5ff";
+  ctx.font = "600 14px 'JetBrains Mono', monospace";
+  ctx.fillText("welcome to my desk", kind === "main" ? w / 2 : 26, h - (kind === "main" ? 22 : 30));
+  ctx.restore();
+  ctx.textAlign = "left";
 }
 
 /* ---------- project landing pages (shown on the tall monitor and on the project cards) ---------- */
@@ -410,6 +457,7 @@ export function drawTerm(ctx, t, w, h) {
     if (i === idx) { ctx.fillStyle = "#9db8e8"; ctx.fillRect(cw * i + cw * 0.2, h - 44, cw * 0.6 * (auto ? ts / dur : 1), 3); }
   });
   ctx.textAlign = "left";
+  photoOverlay(ctx, w, h, "term");
 }
 
 /* ---------- laptop dashboard ---------- */

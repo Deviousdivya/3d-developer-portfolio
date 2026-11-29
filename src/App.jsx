@@ -8,6 +8,7 @@ import Experience from "./sections/Experience";
 import Contact from "./sections/Contact";
 import { profile, socials } from "./data";
 import ScreenForm from "./components/ScreenForm";
+import Intro from "./components/Intro";
 import { startSmoothScroll } from "./smooth";
 
 // The 3D scene (three.js + post-processing) is the heavy part of the page. It is loaded as its own chunk and mounted
@@ -17,6 +18,8 @@ const Scene = lazy(loadScene);
 
 export default function App() {
   const [showScene, setShowScene] = useState(false);
+  const [introDone, setIntroDone] = useState(false);
+  useEffect(() => { document.body.classList.toggle("pre-intro", !introDone); }, [introDone]);
   useEffect(() => {
     startSmoothScroll();
     loadScene(); // start downloading right away
@@ -27,6 +30,7 @@ export default function App() {
 
   return (
     <>
+      {!introDone && <Intro onDone={() => setIntroDone(true)} />}
       {showScene && (
         <Suspense fallback={null}>
           <Scene />
@@ -36,7 +40,7 @@ export default function App() {
       <ScreenForm />
       <Navbar />
       <main className="content">
-        <Hero />
+        <Hero go={introDone} />
         <About />
         <Skills />
         <Projects />

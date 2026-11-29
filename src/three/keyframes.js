@@ -64,6 +64,7 @@ export const world = {
   cam: KEYFRAMES[0].cam.clone(),
   look: KEYFRAMES[0].look.clone(),
   accent: KEYFRAMES[0].accentC.clone(),
+  photoT0: 0, // set when the boot intro ends: the monitors show the two photographs for a few seconds
   selected: -1, // project clicked in the Projects section (shown on the tall monitor)
   index: 0,
   progress: 0, // 0..1 through the whole page

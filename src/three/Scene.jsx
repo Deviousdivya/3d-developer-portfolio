@@ -107,6 +107,8 @@ function Warmup({ composerRef }) {
       started = true;
       setFrameloop("demand");
       invalidate();
+      window.__sceneReady = true;
+      window.dispatchEvent(new Event("scene-ready")); // the boot intro waits for this
     };
     // Safety net: whatever happens, the scene starts drawing.
     const safety = setTimeout(start, 12000);

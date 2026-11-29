@@ -148,3 +148,50 @@ body { font-family: var(--sans); font-weight: 500; color: var(--paper); }
   .contact-caption { justify-content: center; }
   .cc-title { font-size: 1.3rem; }
 }
+
+/* ---------- boot intro (a laptop starting up, then the welcome portrait) ---------- */
+.intro {
+  position: fixed; inset: 0; z-index: 1000; background: #05060a; color: var(--paper); overflow: hidden;
+  display: grid; place-items: center; font-family: "JetBrains Mono", monospace;
+  transition: opacity 0.9s ease, transform 1s cubic-bezier(0.22, 1, 0.36, 1); will-change: opacity, transform;
+}
+.intro::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 5; box-shadow: inset 0 0 160px rgba(0, 0, 0, 0.75);
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px); }
+.intro.is-out { opacity: 0; transform: scale(1.07); pointer-events: none; }
+.intro-cam { position: absolute; top: 14px; left: 50%; width: 7px; height: 7px; margin-left: -3px; border-radius: 50%; background: #1a1d29; z-index: 6; box-shadow: 0 0 0 3px #0c0e16; }
+.intro-cam::after { content: ""; position: absolute; right: -14px; top: 1px; width: 4px; height: 4px; border-radius: 50%; background: #55e08a; box-shadow: 0 0 8px #55e08a; }
+.boot { width: min(440px, 86vw); transition: opacity 0.5s; }
+.is-welcome .boot, .is-out .boot { opacity: 0; pointer-events: none; }
+.boot-mark { width: 64px; height: 64px; margin: 0 auto 26px; display: grid; place-items: center; border-radius: 18px; font: 800 2rem "Bricolage Grotesque", sans-serif;
+  color: #fff; background: linear-gradient(135deg, #2b2f7a, #6b74ff); box-shadow: 0 0 40px rgba(107, 116, 255, 0.55); animation: introPulse 1.8s ease-in-out infinite; }
+@keyframes introPulse { 50% { box-shadow: 0 0 70px rgba(107, 116, 255, 0.85); transform: scale(1.04); } }
+.boot-log { list-style: none; min-height: 9.6em; font-size: 0.82rem; line-height: 1.6; color: rgba(226, 232, 250, 0.78); }
+.boot-log li { display: flex; justify-content: space-between; gap: 16px; animation: introLine 0.3s ease both; }
+.boot-log li::before { content: ">"; color: #9aa5ff; margin-right: 10px; }
+.boot-log li span { flex: 1; }
+.boot-log b { color: #55e08a; font-weight: 500; }
+@keyframes introLine { from { opacity: 0; transform: translateX(-6px); } }
+.boot-bar { height: 4px; margin-top: 18px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.boot-bar span { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #6b74ff, #b4baff); box-shadow: 0 0 14px #6b74ff; transition: width 0.25s linear; }
+.boot-pct { margin-top: 10px; font-size: 0.75rem; color: rgba(226, 232, 250, 0.55); text-align: center; }
+
+.welcome { position: absolute; inset: 0; opacity: 0; transition: opacity 1s ease; }
+.is-welcome .welcome, .is-out .welcome { opacity: 1; }
+.welcome img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%; transform: scale(1.14); transition: transform 4s cubic-bezier(0.22, 1, 0.36, 1); }
+.is-welcome .welcome img, .is-out .welcome img { transform: scale(1); }
+.welcome-shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(5, 6, 10, 0.92) 0%, rgba(5, 6, 10, 0.25) 45%, rgba(5, 6, 10, 0.25) 100%), radial-gradient(ellipse at center, transparent 50%, rgba(5, 6, 10, 0.6) 100%); }
+.welcome-text { position: absolute; left: clamp(24px, 6vw, 84px); bottom: clamp(36px, 9vh, 90px); right: 24px; }
+.welcome-hi { font-size: 1rem; color: #9aa5ff; margin-bottom: 6px; }
+.welcome-text h1 { font: 800 clamp(3rem, 9vw, 7.5rem)/0.95 "Bricolage Grotesque", sans-serif; letter-spacing: -0.04em; color: #fff; }
+.welcome-sub { margin-top: 14px; font-size: 0.95rem; color: rgba(236, 240, 252, 0.8); }
+.welcome-text > * { opacity: 0; transform: translateY(14px); transition: opacity 0.8s ease, transform 0.8s ease; }
+.is-welcome .welcome-text > *, .is-out .welcome-text > * { opacity: 1; transform: none; }
+.is-welcome .welcome-text h1 { transition-delay: 0.25s; }
+.is-welcome .welcome-text .welcome-sub { transition-delay: 0.5s; }
+.intro-skip { position: absolute; right: clamp(16px, 3vw, 36px); bottom: clamp(16px, 3vw, 32px); z-index: 7; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2);
+  color: rgba(236, 240, 252, 0.85); font: 500 0.8rem "JetBrains Mono", monospace; padding: 8px 16px; border-radius: 999px; cursor: pointer; transition: background 0.2s; }
+.intro-skip:hover { background: rgba(255, 255, 255, 0.18); }
+
+/* the page content waits for the intro, then arrives */
+.topbar { transition: opacity 0.9s ease 0.2s; }
+.pre-intro .topbar { opacity: 0; }
