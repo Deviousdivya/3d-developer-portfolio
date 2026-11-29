@@ -11,6 +11,16 @@ const TILT = 1.3;
 
 const ms = { t: 0 };
 
+// Compiles this view's shaders up front (in parallel, without drawing) so the first visible frame is instant.
+function Prewarm() {
+  const { gl, scene, camera } = useThree();
+  useEffect(() => {
+    if (gl.compileAsync) gl.compileAsync(scene, camera).catch(() => {});
+    else gl.compile(scene, camera);
+  }, [gl, scene, camera]);
+  return null;
+}
+
 function Env() {
   const { gl, scene } = useThree();
   useEffect(() => {
@@ -187,17 +197,20 @@ function MouseModel({ rig }) {
 export default function SendMouse() {
   const rig = useRef();
   const [show, setShow] = useState(false); // the form is currently on the monitor
-  const [created, setCreated] = useState(false); // ...and has been at least once
-  // Create the 3D view the first time the form appears, then keep it and only pause it while the form is hidden.
-  // (Creating a WebGL context is expensive; doing it on every scroll back to the contact section made that stutter.)
+  const [created, setCreated] = useState(false);
+  // Create the 3D view once, early and while the page is idle, with its shaders already compiled and drawing paused, then
+  // only switch drawing on while the form is visible. Creating a WebGL context and compiling shaders on arrival froze the
+  // page for a second or two the first time the contact section was reached.
   useEffect(() => {
+    const idle = window.requestIdleCallback ? (fn) => window.requestIdleCallback(fn, { timeout: 8000 }) : (fn) => setTimeout(fn, 4000);
+    const t = setTimeout(() => idle(() => setCreated(true)), 5000);
     const id = setInterval(() => {
       const f = document.getElementById("screen-form");
       const on = !!f && parseFloat(f.style.opacity || "0") > 0.5;
       setShow(on);
       if (on) setCreated(true);
     }, 400);
-    return () => clearInterval(id);
+    return () => { clearTimeout(t); clearInterval(id); };
   }, []);
   return (
     <div ref={rig} className="send-mouse" style={{ width: W, height: H, opacity: 0 }} aria-hidden="true">
@@ -216,6 +229,7 @@ export default function SendMouse() {
           <directionalLight position={[2, 3, 5]} intensity={1.6} />
           <directionalLight position={[-3, -1, 2]} intensity={0.5} color="#9db8e8" />
           <MouseModel rig={rig} />
+          <Prewarm />
         </Canvas>
       )}
     </div>
