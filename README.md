@@ -192,18 +192,30 @@ Sends a contact-form message to the configured inbox.
 
 ## ⚡ Performance
 
-The scene is real-time 3D, so it is built to do as little work as possible without changing how it looks.
+The scene is real-time 3D with post-processing, so it is expensive by nature. It always renders at full resolution (device pixel ratio up to 1.75, 4x anti-aliasing, bloom, real shadows). The work below removes waste around that without lowering the look.
+
+Measured on an integrated Intel UHD GPU at 1440x810 with a 1.5 pixel ratio, scrolling the whole page with the mouse wheel:
+
+| | Before | After |
+| :--- | :--- | :--- |
+| Text visible | about 11 s | about 2 s |
+| 3D desk visible | about 12 s | about 7 s |
+| Frame rate at rest | about 14 fps | about 30 fps |
+| Frame rate while scrolling | about 10 fps (median frame 100 ms) | about 27 fps (median frame 18 ms) |
+| Longest freeze while scrolling | seconds | about 150 ms |
 
 | Area | What it does |
 | :--- | :--- |
-| **Fast first paint** | The 3D stack (three.js, react-three-fiber, post-processing) is a separate chunk that loads right after the page paints. The first load is about 130 KB of gzipped JavaScript instead of about 430 KB, so text and layout appear immediately. |
+| **Shader warm-up** | Three.js compiles each material's shader the first time it is drawn, one at a time, blocking the page. The scene has about 25 large lit shaders, which froze the page for about six seconds at load and again mid-scroll when the camera first reached the monitors. All shaders are now compiled in parallel in the background (against the same buffer the scene is drawn into), every texture is uploaded once, and rendering starts only after that. |
+| **Fast first paint** | The 3D stack (three.js, react-three-fiber, post-processing) is a separate chunk that loads right after the page paints, so the first load is about 130 KB of gzipped JavaScript instead of about 430 KB. |
 | **Frame cap** | The scene renders at most about 60 frames a second. On 120/144 Hz displays it used to draw every refresh and do twice the work. |
-| **Shadows** | The shadow map is the costliest pass and almost nothing in it moves, so it is refreshed every third frame. |
+| **While scrolling fast** | At scroll speeds above about 200 px/s the scene is drawn at 80% of its pixel ratio, then returns to full resolution as soon as scrolling settles. At rest it is always full resolution. Set `SCROLL_RESOLUTION` to `1` in `src/three/Scene.jsx` to always render at full resolution. |
+| **Black glass** | The glossy glass panel of each display sat fully behind the picture and was shaded for every pixel of it. Only its thin border is ever visible, so only the border is drawn (checked pixel by pixel against the old render). |
+| **Bloom** | The glow changes slowly, so its blur chain refreshes every other frame. |
 | **Live screens** | The three canvas-textured screens only redraw while the camera can see them. The code listing is drawn once to an offscreen layer and moved each frame (about 4x less CPU than redrawing the text). |
-| **No layout thrashing** | Section positions are measured once and re-measured only on resize. The accent colour, HUD text and the form overlay are written to the DOM only when their value changes, instead of 60 times a second. |
-| **Images** | Screenshots and photos are WebP at the size they are actually displayed. The phone screenshots are 512 px wide (the texture width), so the decoded images use about half the memory. Total image weight dropped from about 2.1 MB to about 0.8 MB. |
-| **One WebGL context for the contact mouse** | The little 3D mouse on the form is created once and paused when hidden, instead of being rebuilt on every visit. |
-| **Adaptive quality** | Every device starts at full quality. If the measured frame time stays slower than about 40 fps, render resolution and anti-aliasing step down one level at a time, so slower machines stay smooth. |
+| **No layout thrashing** | Section positions are measured once and re-measured only on resize. The accent colour, HUD text and form overlay are written to the DOM only when their value changes, instead of 60 times a second. |
+| **Images** | Screenshots and photos are WebP at the size they are displayed. The phone screenshots are 512 px wide (the texture width), so decoded images use about half the memory. Total image weight dropped from about 2.1 MB to about 0.8 MB. |
+| **Contact mouse** | The little 3D mouse on the form is created once while the page is idle, with its shaders already compiled, and only draws while the form is visible. |
 
 ## 🎨 Customising
 
