@@ -24,7 +24,7 @@ export const skills = [
   { group: "Backend", items: ["Django", "Django REST Framework", "Node.js"] },
   { group: "Scraping & OCR", hot: true, items: ["Web Scraping", "OCR Solving", "OCR Solver"] },
   { group: "Programming & databases", items: ["Python", "C", "C++", "MySQL", "PostgreSQL"] },
-  { group: "Tools & AI tools", items: ["Git", "GitHub", "VS Code", "Antigravity", "Codex", "Claude", "Prompt Engineering"] },
+  { group: "DevOps & tools", items: ["Docker", "Git", "GitHub", "VS Code", "Antigravity", "Codex", "Claude", "Prompt Engineering"] },
 ];
 
 // `image` = desktop screenshot of the live app (project card), `tall` = phone-width full-page screenshot
