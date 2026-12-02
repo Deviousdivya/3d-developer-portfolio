@@ -72,6 +72,7 @@ export const world = {
   formTarget: 0, // 1 when the camera has arrived at the monitor on the last page
   formT: 0, // smoothed
   mouse: { x: 0, y: 0 },
+  ms: { x: 0, y: 0 }, // eased pointer, used for the camera lean
   vel: 0, // scroll speed (px/s), smoothed
 };
 
@@ -132,12 +133,28 @@ export function sampleScroll() {
   return true;
 }
 
+// Critically damped follower (no overshoot, continuous velocity): the camera glides toward its target instead of
+// restarting an exponential ease every frame, so starts and stops of a scroll are soft and frame-rate independent.
+const _cv = new THREE.Vector3(), _lv = new THREE.Vector3();
+function smoothDamp(cur, target, vel, smoothTime, dt) {
+  const omega = 2 / smoothTime, x = omega * dt;
+  const e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+  for (const ax of ["x", "y", "z"]) {
+    const change = cur[ax] - target[ax];
+    const temp = (vel[ax] + omega * change) * dt;
+    vel[ax] = (vel[ax] - omega * temp) * e;
+    cur[ax] = target[ax] + (change + temp) * e;
+  }
+}
 export function blendWorld(dt) {
-  const k = 1 - Math.exp(-3.2 * dt);
-  world.cam.lerp(world.tCam, k);
-  world.look.lerp(world.tLook, k);
+  smoothDamp(world.cam, world.tCam, _cv, 0.5, dt);
+  smoothDamp(world.look, world.tLook, _lv, 0.42, dt);
   world.accent.lerp(world.tAccent, 1 - Math.exp(-4 * dt));
   world.formT = THREE.MathUtils.damp(world.formT, world.formTarget, 5, dt);
+  // the pointer lean is eased too, so moving the mouse never jerks the camera
+  const km = 1 - Math.exp(-4 * dt);
+  world.ms.x += (world.mouse.x - world.ms.x) * km;
+  world.ms.y += (world.mouse.y - world.ms.y) * km;
 }
 
 // Is a sphere inside the camera view? Used to skip redrawing screens nobody can see.

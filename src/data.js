@@ -46,11 +46,11 @@ export const projects = [
   },
   {
     title: "Smart Roots",
-    tag: "AI-powered learning platform",
+    tag: "Learning-style quiz for children",
     design: "smartroots",
     blurb:
-      "An interactive, modern educational platform with personalized learning, performance analytics and AI-driven insights — responsive UI, progress tracking and smart recommendations for students.",
-    stack: ["React.js", "JavaScript", "HTML", "CSS", "Vercel", "Django", "API Integration"],
+      "Six quick questions turn into a clear learning profile for a child: their strengths, a learning style and the path that fits best. A trained model scores the answers, and it is free with no sign-up.",
+    stack: ["React", "TypeScript", "Tailwind CSS", "Machine learning", "Vercel"],
     live: "https://smart-roots.vercel.app/",
     github: "https://github.com/Deviousdivya/Smart-roots",
     host: "smart-roots.vercel.app",
@@ -59,11 +59,11 @@ export const projects = [
   },
   {
     title: "Venom Snake Detector",
-    tag: "AI-based web application",
+    tag: "Snakebite safety for India",
     design: "venom",
     blurb:
-      "A high-performance web platform that helps reduce snakebite fatalities with real-time AI identification, “Active Perception” photography guidance and an interactive 3D medical emergency suite.",
-    stack: ["HTML", "CSS", "JavaScript", "Three.js", "React", "APIs"],
+      "Identify a snake from a photo, answer two questions in the symptom checker and find nearby hospitals, with a field guide to India's Big Four venomous snakes. Works on any phone, in English and Hindi.",
+    stack: ["React", "TypeScript", "Tailwind CSS", "ONNX AI model", "Three.js"],
     live: "https://venom-snake-dectector.vercel.app/",
     github: "https://github.com/Deviousdivya/VenomSnake-Dectector",
     host: "venom-snake-dectector.vercel.app",

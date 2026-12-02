@@ -30,6 +30,25 @@ const lathe = (pts, seg = 64) => new THREE.LatheGeometry(pts.map(([r, y]) => new
 
 // materials
 const alu = <meshStandardMaterial color="#c8cbd1" metalness={1} roughness={0.3} />;
+// the display uses a brighter, more polished silver than the rest of the desk, like the intro monitor
+const monitorAlu = <meshPhysicalMaterial color="#d7dae3" metalness={1} roughness={0.24} clearcoat={0.35} clearcoatRoughness={0.25} />;
+let sheenTex = null;
+function sheenTexture() {
+  if (sheenTex) return sheenTex;
+  const c = document.createElement("canvas");
+  c.width = 256; c.height = 256;
+  const x = c.getContext("2d");
+  const g = x.createLinearGradient(0, 0, 256, 256);
+  g.addColorStop(0, "rgba(255,255,255,0.20)");
+  g.addColorStop(0.34, "rgba(255,255,255,0.05)");
+  g.addColorStop(0.5, "rgba(255,255,255,0)");
+  g.addColorStop(1, "rgba(255,255,255,0)");
+  x.fillStyle = g;
+  x.fillRect(0, 0, 256, 256);
+  sheenTex = new THREE.CanvasTexture(c);
+  sheenTex.colorSpace = THREE.SRGBColorSpace;
+  return sheenTex;
+}
 const graphite = <meshPhysicalMaterial color="#2a2c31" metalness={0.9} roughness={0.36} clearcoat={0.3} />;
 const blackGlass = <meshPhysicalMaterial color="#040506" roughness={0.1} clearcoat={1} clearcoatRoughness={0.05} />;
 const leather = <meshPhysicalMaterial color="#16171b" roughness={0.58} sheen={1} sheenRoughness={0.5} sheenColor="#4a4d55" />;
@@ -100,7 +119,7 @@ function CameraRig() {
   const pos = useMemo(() => new THREE.Vector3(), []);
   useFrame((s, dt) => {
     dt = Math.min(dt, 0.05);
-    const m = world.mouse, t = s.clock.elapsedTime;
+    const m = world.ms, t = s.clock.elapsedTime;
     const aspect = size.width / size.height;
     // lean less once we are reading the screen, so the form stays steady
     const lean = 1 - 0.85 * world.formT;
@@ -304,8 +323,8 @@ function Monitor({ w, h, pos, rot = [0, 0, 0], tex, glow = 0, formKey, formW }) 
   });
   return (
     <group ref={grp} position={[pos[0], cy, pos[2]]} rotation={rot}>
-      {/* aluminium housing */}
-      <RBox args={[w + 0.07, h + 0.07, 0.05, 0.016]} castShadow>{alu}</RBox>
+      {/* polished aluminium housing with a deeper chin, like the intro monitor */}
+      <RBox args={[w + 0.07, h + 0.07 + 0.05, 0.05, 0.016]} position={[0, -0.025, 0]} castShadow>{monitorAlu}</RBox>
       {/* black glass with a thin border, then the picture */}
       <mesh position={[0, 0, 0.0256]} geometry={glassFrame(w + 0.04, h + 0.04, w - 0.004, h - 0.004)}>
         {blackGlass}
@@ -314,18 +333,35 @@ function Monitor({ w, h, pos, rot = [0, 0, 0], tex, glow = 0, formKey, formW }) 
         <planeGeometry args={[w, h]} />
         <meshBasicMaterial map={tex} toneMapped={false} />
       </mesh>
-      {/* faint glass reflection over the panel */}
+      {/* diagonal glass sheen over the panel */}
       <mesh position={[0, 0, 0.0268]}>
         <planeGeometry args={[w + 0.04, h + 0.04]} />
-        <meshPhysicalMaterial transparent opacity={0.05} roughness={0.4} clearcoat={0.2} clearcoatRoughness={0.5} color="#fff" depthWrite={false} />
+        <meshBasicMaterial map={sheenTexture()} transparent depthWrite={false} toneMapped={false} />
       </mesh>
-      {/* stand: slim arm + low oval foot */}
-      <RBox args={[0.13, cy + 0.036, 0.022, 0.009]} position={[0, (0.05 - cy + 0.014) / 2, -0.05]} castShadow>
-        {alu}
+      {/* camera dot + status LEDs */}
+      <mesh position={[-0.004, h / 2 + 0.0275, 0.0259]}>
+        <circleGeometry args={[0.0042, 16]} />
+        <meshBasicMaterial color="#0a0b10" toneMapped={false} />
+      </mesh>
+      <mesh position={[0.012, h / 2 + 0.0275, 0.0259]}>
+        <circleGeometry args={[0.0026, 12]} />
+        <meshBasicMaterial color="#55e08a" toneMapped={false} />
+      </mesh>
+      <mesh position={[0, -h / 2 - 0.058, 0.0256]}>
+        <circleGeometry args={[0.0042, 14]} />
+        <meshBasicMaterial color="#55e08a" toneMapped={false} />
+      </mesh>
+      {/* stand: broad neck, neck collar and a low polished foot */}
+      <RBox args={[0.17, cy + 0.04, 0.026, 0.012]} position={[0, (0.05 - cy + 0.014) / 2 - 0.02, -0.05]} castShadow>
+        {monitorAlu}
       </RBox>
+      <mesh position={[0, -cy + 0.03, 0.07]} scale={[1, 1, 0.52]}>
+        <cylinderGeometry args={[0.1, 0.13, 0.03, 40]} />
+        {monitorAlu}
+      </mesh>
       <mesh position={[0, -cy + 0.007, 0.07]} scale={[1, 1, 0.52]} castShadow>
-        <cylinderGeometry args={[0.28, 0.28, 0.014, 56]} />
-        {alu}
+        <cylinderGeometry args={[0.28, 0.3, 0.014, 56]} />
+        {monitorAlu}
       </mesh>
       {glow > 0 && <pointLight position={[0, 0, 0.9]} intensity={glow} distance={3.2} decay={2} color="#b9ccef" />}
     </group>
