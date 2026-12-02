@@ -90,9 +90,9 @@ export const projects = [
     blurb:
       "An NLP system that analyzes user reflections to predict emotions and their intensity (TF-IDF + XGBoost) and gives personalized action recommendations through a confidence-aware decision engine.",
     stack: ["Python", "XGBoost", "Scikit-learn"],
-    live: "https://emotional-intelligence-system.onrender.com/",
+    live: "https://emotional-intelligence-system-sigma.vercel.app/",
     github: "https://github.com/Deviousdivya/Emotional_Intelligence_System",
-    host: "emotional-intelligence-system.onrender.com",
+    host: "emotional-intelligence-system-sigma.vercel.app",
     image: "/projects/emotion-desk.webp",
     tall: "/projects/emotion-tall.webp",
   },
