@@ -55,21 +55,24 @@ const leather = <meshPhysicalMaterial color="#16171b" roughness={0.58} sheen={1}
 const rubber = <meshStandardMaterial color="#101114" roughness={0.9} />;
 
 /* A canvas texture that redraws itself a few times a second, and not at all while its screen is out of view. */
-function useScreen(w, h, draw, fps = 20, bounds) {
+function useScreen(w, h, draw, fps = 20, bounds, k = 1.5) {
+  const gl = useThree((st) => st.gl);
+  // the canvas has k times the pixels of the logical size, so text and UI stay sharp when the camera is close
   const o = useMemo(() => {
     const c = document.createElement("canvas");
-    c.width = w;
-    c.height = h;
+    c.width = Math.round(w * k);
+    c.height = Math.round(h * k);
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 8;
+    tex.anisotropy = gl.capabilities.getMaxAnisotropy();
     return { ctx: c.getContext("2d"), tex, acc: 1, center: bounds ? new THREE.Vector3(...bounds.c) : null };
-  }, [w, h]);
+  }, [w, h, k, gl]);
   useFrame((s, dt) => {
     o.acc += dt;
     if (o.acc < 1 / fps) return;
     if (o.center && !inView(s.camera, o.center, bounds.r, s.gl.info.render.frame)) return; // off screen: keep the last picture
     o.acc = 0;
+    o.ctx.setTransform(k, 0, 0, k, 0, 0);
     draw(o.ctx, s.clock.elapsedTime, w, h);
     o.tex.needsUpdate = true;
   });
@@ -898,7 +901,7 @@ function Blob({ pos, size, rot = 0, y = 0.0025, opacity = 0.7 }) {
 function PhotoFrame({ pos, rot = 0, w, h, border, photo, src, lean = 0.2 }) {
   const tex = useLoader(THREE.TextureLoader, src);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = useThree((st) => st.gl).capabilities.getMaxAnisotropy();
   const geo = useMemo(() => {
     const ring = (ow, oh, iw, ih, depth, bevel) => {
       const sh = new THREE.Shape();

@@ -89,7 +89,7 @@ body { font-family: var(--sans); font-weight: 500; color: var(--paper); }
 .work:hover { background: rgba(154,165,255,0.06); }
 .work.is-active { border-left-color: var(--amber); background: rgba(154, 165, 255, 0.1); }
 .work:focus-visible { outline: 1px dashed var(--amber); outline-offset: 2px; }
-.work-shot { aspect-ratio: 16 / 11; overflow: hidden; border-radius: 3px; background: #11151c; align-self: start; }
+.work-shot { aspect-ratio: 16 / 10; overflow: hidden; border-radius: 3px; background: #11151c; align-self: start; }
 .work-shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
 .work-text h3 { font-family: var(--serif); font-weight: 700; letter-spacing: -0.02em; font-size: 1.5rem; line-height: 1.1; color: var(--paper); }
 .work-text h3 small { font-family: var(--sans); font-size: 0.74rem; color: var(--amber); margin-left: 10px; letter-spacing: 0.02em; vertical-align: 0.25em; }
@@ -142,7 +142,7 @@ body { font-family: var(--sans); font-weight: 500; color: var(--paper); }
   .note p { font-size: 0.96rem; line-height: 1.58; }
   .stack-row { grid-template-columns: 1fr; gap: 2px; padding: 10px 0; }
   .work { grid-template-columns: 1fr; gap: 12px; padding: 18px 0 18px 10px; }
-  .work-shot { aspect-ratio: 16 / 9; }
+  .work-shot { aspect-ratio: 16 / 10; }
   .job { grid-template-columns: 1fr; gap: 4px; }
   .also { grid-template-columns: 1fr; gap: 6px; }
   .contact-caption { justify-content: center; }
