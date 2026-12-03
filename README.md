@@ -64,8 +64,9 @@ The monitors do real work. Clicking a project shows a screenshot of that project
 - **✉️ Contact form on the monitor**: the last page flies the camera to a screen where the form lives. A looping 3D mouse clicks the Send button, and messages arrive in the inbox through Resend with *reply-to* set to the visitor.
 - **📱 Responsive by design**: separate camera framing for phones and laptops, and the form moves to the portrait monitor on small screens.
 - **📄 Download resume**: one click from the navigation bar, hero, contact bar and footer.
-- **🧠 Skills with intent**: a dedicated *Scraping & OCR* group, a *Tools & AI tools* group and featured work such as BidVeda's Partial Builder.
-- **✨ Polished motion**: smooth scrolling (Lenis), animated text reveals, a rotating headline, tilt cards and interactive hover states.
+- **🧠 Skills with intent**: a dedicated *Scraping & OCR* group, a *DevOps & tools* group (Docker, Git, GitHub) and featured work such as BidVeda's Partial Builder.
+- **🖥️ Boot intro**: the page opens on a desktop monitor that powers on, runs a boot log and a sign-in page, then shows a welcome portrait. The 3D scene loads in the background during the intro, and the view pushes into the screen as the landing page arrives. It can be skipped.
+- **✨ Polished motion**: smooth, velocity-damped camera scrolling and Lenis page scrolling, scroll reveals and interactive hover states.
 - **🛡️ Safe contact endpoint**: input validation and length limits, HTML-escaped email body and a hidden honeypot field that silently drops bots. The API key never reaches the browser.
 
 ---
@@ -96,7 +97,7 @@ The monitors do real work. Clicking a project shows a screenshot of that project
 │   ├── data.js                # All portfolio content
 │   ├── three/                 # Scene, Desk, camera keyframes, live screens
 │   ├── sections/              # Hero, About, Skills, Projects, Experience, Contact, Navbar
-│   ├── components/            # ScreenForm, SendMouse, FlipWords, Reveal, Interact
+│   ├── components/            # Intro (boot screen), ScreenForm, SendMouse, Reveal, Interact
 │   └── *.css                  # Hand-written styles
 ├── vite.config.js             # Vite + dev-time /api/contact middleware
 └── vercel.json                # Vite framework preset
@@ -235,14 +236,14 @@ Measured on an integrated Intel UHD GPU at 1440x810 with a 1.5 pixel ratio, scro
 | **Motion** | Motion (Framer Motion), Lenis smooth scroll |
 | **Backend** | Vercel serverless function (`api/contact.js`) |
 | **Email** | Resend REST API |
-| **Styling** | Hand-written CSS with Syne (headings), IBM Plex Sans (body), JetBrains Mono (code accents) and Caveat (handwriting) |
+| **Styling** | Hand-written CSS with Bricolage Grotesque (headings), Hanken Grotesk (body) and JetBrains Mono (labels). Caveat and Pacifico are drawn on the 3D screens. |
 | **Deployment** | Vercel |
 
 ---
 
 ## 🙏 Credits
 
-Fonts: Syne, IBM Plex Sans, JetBrains Mono and Caveat (Google Fonts). All 3D objects are built in code with Three.js, with no external model files.
+Fonts: Bricolage Grotesque, Hanken Grotesk, JetBrains Mono, IBM Plex Sans, Caveat and Pacifico (Google Fonts). All 3D objects are built in code with Three.js, with no external model files.
 
 ---
 
