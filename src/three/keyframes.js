@@ -71,6 +71,7 @@ export const world = {
   compact: false,
   formTarget: 0, // 1 when the camera has arrived at the monitor on the last page
   formT: 0, // smoothed
+  f: 0, // frame counter (used to share work between frames)
   mouse: { x: 0, y: 0 },
   ms: { x: 0, y: 0 }, // eased pointer, used for the camera lean
   vel: 0, // scroll speed (px/s), smoothed

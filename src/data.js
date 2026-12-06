@@ -85,11 +85,11 @@ export const projects = [
   },
   {
     title: "Emotional Intelligence System",
-    tag: "NLP · emotion prediction",
+    tag: "A calm two-minute emotional check-in",
     design: "emotion",
     blurb:
-      "An NLP system that analyzes user reflections to predict emotions and their intensity (TF-IDF + XGBoost) and gives personalized action recommendations through a confidence-aware decision engine.",
-    stack: ["Python", "XGBoost", "Scikit-learn"],
+      "Write a few honest words, add how you slept and how your energy is, and get a gentle read: the emotional state, how strong it is, and one small next step. A model trained on 1,200 reflections, with nothing you write saved.",
+    stack: ["Python", "Machine learning", "Vercel serverless"],
     live: "https://emotional-intelligence-system-sigma.vercel.app/",
     github: "https://github.com/Deviousdivya/Emotional_Intelligence_System",
     host: "emotional-intelligence-system-sigma.vercel.app",

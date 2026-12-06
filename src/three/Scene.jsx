@@ -1,4 +1,5 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { takeOverScroll, releaseScroll, tickSmoothScroll } from "../smooth";
 import { Suspense, useEffect, useRef } from "react";
 import { EffectComposer, Bloom, Vignette, ToneMapping } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
@@ -11,18 +12,22 @@ const COMPACT = typeof window !== "undefined" && window.innerWidth <= 860;
 const MAX_DPR = COMPACT ? 1.5 : 1.75;
 const FULL_DPR = Math.min(Math.max(typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1, 1), MAX_DPR);
 
-// While the page is being scrolled quickly the picture is moving too fast to resolve fine detail, so for that moment
-// the scene is drawn at 80% of its pixel ratio and returns to full resolution as soon as scrolling settles. At rest
-// (what you actually read and look at) it is always full resolution. Set to 1 to always render at full resolution.
-const SCROLL_RESOLUTION = 0.8;
-const SCROLL_FAST = 200; // px/s
+// The render resolution never changes: it is always the full pixel ratio.
+const renderState = { on: false }; // Warmup switches this on once every shader is compiled
 
 // Runs first every frame: reads the scroll position, moves the camera target, tints the UI.
 function Director() {
+  const gl = useThree((st) => st.gl);
   const lastY = useRef(0);
-  const last = useRef({ hex: "", index: -1 });
+  const last = useRef({ hex: "", index: -1, shadow: 0 });
+  // The shadow map keeps its full resolution but is redrawn every third frame (about 20 times a second) instead of
+  // every frame: the shadows only change by a few millimetres (key dips, the mouse), so nothing visible is lost and a
+  // whole extra scene pass per frame is saved.
+  useEffect(() => { gl.shadowMap.autoUpdate = false; gl.shadowMap.needsUpdate = true; }, [gl]);
   useFrame((_, dt) => {
     dt = Math.min(dt, 0.05);
+    world.f++;
+    if (++last.current.shadow % 3 === 0) gl.shadowMap.needsUpdate = true;
     const y = window.scrollY;
     world.vel += (((y - lastY.current) / Math.max(dt, 0.001)) - world.vel) * Math.min(1, dt * 6);
     lastY.current = y;
@@ -47,48 +52,30 @@ function Director() {
   return null;
 }
 
-function ScrollResolution() {
-  const setDpr = useThree((s) => s.setDpr);
-  const st = useRef({ cur: FULL_DPR, lastFast: 0 });
-  useFrame(() => {
-    const s = st.current;
-    const now = performance.now();
-    if (Math.abs(world.vel) > SCROLL_FAST) s.lastFast = now;
-    const want = now - s.lastFast < 300 ? Math.max(1, FULL_DPR * SCROLL_RESOLUTION) : FULL_DPR;
-    if (want !== s.cur) {
-      s.cur = want;
-      setDpr(want);
-    }
-  });
-  return null;
-}
-
-// Renders at most ~60 frames a second. On 120/144 Hz displays the scene used to draw every refresh,
-// doing twice the work for no visible gain.
-function FrameLimiter({ fps = 60 }) {
-  const invalidate = useThree((s) => s.invalidate);
+// One animation loop for scrolling and drawing. Every frame it first ticks Lenis (so window.scrollY is brand new), then asks
+// the scene to draw; React Three Fiber draws in the very next callback, so the picture always matches the page position.
+// On 90/120/144 Hz screens it asks for every second frame (60-72 fps); on 60 Hz screens it asks for every frame.
+function Driver() {
+  const invalidate = useThree((st) => st.invalidate);
+  const setFrameloop = useThree((st) => st.setFrameloop);
   useEffect(() => {
-    const step = 1000 / fps;
-    let raf = 0, last = performance.now(), acc = step;
-    const tick = (now) => {
-      raf = requestAnimationFrame(tick);
-      acc += now - last;
-      last = now;
-      if (acc >= step - 1) {
-        acc = Math.max(0, acc - step);
-        invalidate();
+    takeOverScroll();
+    let raf = 0, n = 0, every = 1;
+    const probe = [];
+    const loop = (now) => {
+      raf = requestAnimationFrame(loop);
+      tickSmoothScroll(now);
+      if (!renderState.on) return;
+      if (probe.length < 24) {
+        probe.push(now);
+        if (probe.length === 24) every = Math.max(1, Math.round(1000 / ((probe[23] - probe[0]) / 23) / 60));
       }
+      if (++n % every) return;
+      invalidate();
     };
-    raf = requestAnimationFrame(tick);
-    const onVisible = () => {
-      last = performance.now();
-    };
-    document.addEventListener("visibilitychange", onVisible);
-    return () => {
-      cancelAnimationFrame(raf);
-      document.removeEventListener("visibilitychange", onVisible);
-    };
-  }, [invalidate, fps]);
+    raf = requestAnimationFrame(loop);
+    return () => { cancelAnimationFrame(raf); releaseScroll(); };
+  }, [invalidate]);
   return null;
 }
 
@@ -105,6 +92,7 @@ function Warmup({ composerRef }) {
     const start = () => {
       if (started) return;
       started = true;
+      renderState.on = true;
       setFrameloop("demand");
       invalidate();
       window.__sceneReady = true;
@@ -190,7 +178,7 @@ export default function Scene() {
       <Canvas
         shadows
         flat
-        frameloop="never" // Warmup switches it on once every shader is compiled
+        frameloop="never" // drawn by Driver, once Warmup has compiled every shader
         camera={{ position: [-0.2, 1.35, 5.4], fov: 42, near: 0.1, far: 120 }}
         dpr={[1, MAX_DPR]}
         gl={{ antialias: false, powerPreference: "high-performance" }}
@@ -199,9 +187,8 @@ export default function Scene() {
           if (import.meta.env.PROD) gl.debug.checkShaderErrors = false;
         }}
       >
-        <FrameLimiter />
+        <Driver />
         <Director />
-        {SCROLL_RESOLUTION < 1 && <ScrollResolution />}
         <Suspense fallback={null}>
           <Desk />
           <Warmup composerRef={composerRef} />

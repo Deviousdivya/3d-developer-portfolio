@@ -55,6 +55,7 @@ const leather = <meshPhysicalMaterial color="#16171b" roughness={0.58} sheen={1}
 const rubber = <meshStandardMaterial color="#101114" roughness={0.9} />;
 
 /* A canvas texture that redraws itself a few times a second, and not at all while its screen is out of view. */
+let screenCount = 0; // gives each screen its own upload slot
 function useScreen(w, h, draw, fps = 20, bounds, k = 1.5) {
   const gl = useThree((st) => st.gl);
   // the canvas has k times the pixels of the logical size, so text and UI stay sharp when the camera is close
@@ -65,12 +66,16 @@ function useScreen(w, h, draw, fps = 20, bounds, k = 1.5) {
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = gl.capabilities.getMaxAnisotropy();
-    return { ctx: c.getContext("2d"), tex, acc: 1, center: bounds ? new THREE.Vector3(...bounds.c) : null };
+    return { ctx: c.getContext("2d"), tex, acc: 1, id: screenCount++ % 3, wait: 0, center: bounds ? new THREE.Vector3(...bounds.c) : null };
   }, [w, h, k, gl]);
   useFrame((s, dt) => {
     o.acc += dt;
     if (o.acc < 1 / fps) return;
     if (o.center && !inView(s.camera, o.center, bounds.r, s.gl.info.render.frame)) return; // off screen: keep the last picture
+    // Screens take turns: each has its own slot (frame % 3), so two big textures are not uploaded in one frame. A screen that
+    // keeps missing its slot goes anyway after three frames, so a slow machine can never starve one of them.
+    if (world.f % 3 !== o.id && ++o.wait < 3) return;
+    o.wait = 0;
     o.acc = 0;
     o.ctx.setTransform(k, 0, 0, k, 0, 0);
     draw(o.ctx, s.clock.elapsedTime, w, h);
@@ -136,10 +141,10 @@ function CameraRig() {
     if (!world.compact && aspect < 1.65) pos.sub(look).multiplyScalar(1 + (Math.min(1.65 / aspect, 1.45) - 1) * (1 - world.formT)).add(look);
     camera.position.copy(pos);
     camera.lookAt(look);
-    camera.rotateZ(THREE.MathUtils.clamp(world.vel * -0.00001, -0.03, 0.03) * (1 - world.formT));
-    const fov = (world.compact ? 44 : 40) + Math.min(Math.abs(world.vel) * 0.0025, 4) * (1 - world.formT);
-    if (Math.abs(camera.fov - fov) > 0.02) {
-      camera.fov = THREE.MathUtils.damp(camera.fov, fov, 4, dt);
+    // a constant field of view and no roll: speed-dependent zoom and tilt looked like wobble while scrolling
+    const fov = world.compact ? 44 : 40;
+    if (camera.fov !== fov) {
+      camera.fov = fov;
       camera.updateProjectionMatrix();
     }
   });

@@ -2,12 +2,18 @@ import Lenis from "lenis";
 
 // Buttery inertia scrolling shared by the whole app.
 let lenis = null;
+// Once the 3D scene is running it ticks Lenis itself, in the same animation frame and just before it draws, so the page
+// position and the picture are always from the same instant (two separate loops drift apart and show as judder).
+let external = false;
+export const takeOverScroll = () => { external = true; };
+export const releaseScroll = () => { external = false; };
+export const tickSmoothScroll = (t) => lenis?.raf(t);
 
 export function startSmoothScroll() {
   if (lenis || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  lenis = new Lenis({ lerp: 0.075, wheelMultiplier: 0.9, smoothWheel: true });
+  lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true });
   const raf = (t) => {
-    lenis?.raf(t);
+    if (!external) lenis?.raf(t);
     requestAnimationFrame(raf);
   };
   requestAnimationFrame(raf);
