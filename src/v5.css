@@ -264,3 +264,30 @@ body { font-family: var(--sans); font-weight: 500; color: var(--paper); }
 .work-more:hover .work-more-go { text-decoration: underline; }
 .work-more:focus-visible { outline: 1px dashed var(--amber); outline-offset: 2px; }
 @media (max-width: 760px) { .work-more { grid-template-columns: 1fr; gap: 12px; } .work-more-mark { aspect-ratio: 16 / 6; } }
+
+/* Collaborate / connect prompt */
+.collab-pill {
+  position: fixed; right: 18px; bottom: 18px; z-index: 40; padding: 10px 16px; border-radius: 999px; cursor: pointer;
+  font: 600 0.86rem var(--sans); color: var(--paper); background: rgba(14, 18, 28, 0.82); border: 1px solid var(--rule);
+  backdrop-filter: none; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); transition: transform 0.2s, border-color 0.2s, color 0.2s;
+}
+.collab-pill:hover { transform: translateY(-2px); border-color: var(--amber); color: var(--amber); }
+.collab-pill:focus-visible { outline: 2px dashed var(--amber); outline-offset: 3px; }
+.collab-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgba(4, 6, 10, 0.72); animation: collab-fade 0.25s ease; }
+.collab-card {
+  position: relative; width: min(460px, 100%); padding: 28px 26px 24px; border-radius: 14px; background: #0d121c; border: 1px solid var(--rule);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6); animation: collab-rise 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.collab-card h2 { font-family: var(--serif); font-size: 1.6rem; line-height: 1.15; color: var(--paper); margin: 0 0 10px; letter-spacing: -0.02em; }
+.collab-card p { margin: 0 0 18px; font-size: 0.95rem; line-height: 1.55; color: var(--paper-faint); }
+.collab-close { position: absolute; top: 10px; right: 12px; border: 0; background: none; color: var(--paper-faint); font-size: 1.6rem; line-height: 1; cursor: pointer; }
+.collab-close:hover { color: var(--amber); }
+.collab-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.collab-btn { padding: 9px 16px; border-radius: 8px; font: 600 0.88rem var(--sans); color: var(--paper); border: 1px solid var(--rule); cursor: pointer; background: transparent; transition: border-color 0.2s, color 0.2s, background 0.2s; }
+.collab-btn:hover { border-color: var(--amber); color: var(--amber); }
+.collab-btn.primary { background: var(--amber); color: #0b0e14; border-color: var(--amber); }
+.collab-btn.primary:hover { background: transparent; color: var(--amber); }
+@keyframes collab-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes collab-rise { from { opacity: 0; transform: translateY(16px) scale(0.97); } to { opacity: 1; transform: none; } }
+@media (max-width: 760px) { .collab-pill { right: 12px; bottom: 12px; padding: 9px 13px; font-size: 0.8rem; } }
+@media (prefers-reduced-motion: reduce) { .collab-backdrop, .collab-card { animation: none; } .collab-pill { transition: none; } }
