@@ -3,7 +3,7 @@ export const profile = {
   name: "Divya Bharat",
   handle: "Deviousdivya",
   email: "divyabharat1407@gmail.com",
-  location: "Ghaziabad, India",
+  location: "Meerut, India",
   title: "Full-Stack Developer · Web Scraping",
   words: ["Full-stack", "AI-powered", "Interactive"],
   intro:
