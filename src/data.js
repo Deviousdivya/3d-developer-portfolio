@@ -2,6 +2,8 @@
 export const profile = {
   name: "Divya Bharat",
   handle: "Deviousdivya",
+  github: "https://github.com/Deviousdivya",
+  repos: "https://github.com/Deviousdivya?tab=repositories",
   email: "divyabharat1407@gmail.com",
   location: "Meerut, India",
   title: "Full-Stack Developer · Web Scraping",
