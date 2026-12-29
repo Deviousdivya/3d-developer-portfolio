@@ -8,6 +8,8 @@ export default function CollabPrompt() {
   const subject = encodeURIComponent("Let's collaborate");
   const closeRef = useRef(null);
   const [copied, setCopied] = useState(false);
+  // jump to the contact form on the monitor at the end of the page
+  const toForm = () => { setOpen(false); document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" }); };
   const copyEmail = () => navigator.clipboard?.writeText(profile.email).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1800); });
 
   // Offer it once per visit, after the visitor has had time to look around (never again once they have seen it)
@@ -43,6 +45,7 @@ export default function CollabPrompt() {
             <div className="collab-actions">
               <a className="collab-btn primary" href={`mailto:${profile.email}?subject=${subject}`}>Email me</a>
               {linkedin && <a className="collab-btn" href={linkedin.href} target="_blank" rel="noreferrer">LinkedIn</a>}
+              <button type="button" className="collab-btn" onClick={toForm}>Use the form</button>
               <button type="button" className="collab-btn" onClick={copyEmail}>{copied ? "Copied!" : "Copy email"}</button>
               <a className="collab-btn" href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
             </div>
