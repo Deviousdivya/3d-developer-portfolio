@@ -84,17 +84,17 @@ export const projects = [
     tall: "/projects/netguard-tall.webp",
   },
   {
-    title: "Emotional Intelligence System",
-    tag: "A calm two-minute emotional check-in",
-    design: "emotion",
+    title: "JeevRaksha",
+    tag: "Animal rescue and welfare platform",
+    design: "jeevraksha",
     blurb:
-      "Write a few honest words, add how you slept and how your energy is, and get a gentle read: the emotional state, how strong it is, and one small next step. A model trained on 1,200 reflections, with nothing you write saved.",
-    stack: ["Python", "Machine learning", "Vercel serverless"],
-    live: "https://emotional-intelligence-system-sigma.vercel.app/",
-    github: "https://github.com/Deviousdivya/Emotional_Intelligence_System",
-    host: "emotional-intelligence-system-sigma.vercel.app",
-    image: "/projects/emotion-desk.webp",
-    tall: "/projects/emotion-tall.webp",
+      "Citizens report an injured animal in under a minute, in English or Hindi, and AI-assisted triage alerts the nearest verified NGO with live routes, ETA and tracking. NGOs, vets and authorities work in a separate console on the same data.",
+    stack: ["Next.js", "TypeScript", "PostgreSQL", "MapLibre", "Claude API"],
+    live: "https://jeevraksha-report.vercel.app/",
+    github: "https://github.com/Deviousdivya/JeevRaksha",
+    host: "jeevraksha-report.vercel.app",
+    image: "/projects/jeevraksha-desk.webp",
+    tall: "/projects/jeevraksha-tall.webp",
   },
 ];
 
