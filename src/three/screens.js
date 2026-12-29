@@ -297,27 +297,28 @@ function nav(c, A, w, name, col, mark) {
 }
 
 const DESIGNS = {
-  smartroots(c, w, h, t, wide) {
-    const A = areas(w, h, wide), col = { head: "#0f2f24", accent: "#1f9d6b", sub: "#46705f", btn: "#1f9d6b", btnText: "#fff" };
-    c.fillStyle = "#f3faf6"; c.fillRect(0, 0, w, h);
-    nav(c, A, w, "SmartRoots", col, (x, y, r) => { c.fillStyle = "#1f9d6b"; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.fillStyle = "#f3faf6"; c.beginPath(); c.ellipse(x, y, r * 0.35, r * 0.6, 0.6, 0, 7); c.fill(); });
-    hero(c, A, ["Learn smarter,", "not harder."], ["Personalised, AI-powered learning", "with progress tracking."], "Start learning →", col);
+  tripwise(c, w, h, t, wide) {
+    const A = areas(w, h, wide), col = { head: "#12163a", accent: "#6b5bff", sub: "#4d5380", btn: "#12163a", btnText: "#fff" };
+    c.fillStyle = "#f6f7ff"; c.fillRect(0, 0, w, h);
+    nav(c, A, w, "TripWise", col, (x, y, r) => { c.fillStyle = "#6b5bff"; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.strokeStyle = "#f6f7ff"; c.lineWidth = 3; c.beginPath(); c.moveTo(x - r * 0.5, y + r * 0.3); c.lineTo(x + r * 0.1, y - r * 0.5); c.lineTo(x + r * 0.5, y + r * 0.1); c.stroke(); });
+    hero(c, A, ["Every real way", "to get there."], ["Cab, bus, train and flight", "compared in one place."], "Plan a trip →", col);
     const { gx, gy, gw, gh } = A;
     c.fillStyle = "#fff"; rr(c, gx, gy, gw, gh, gh * 0.07); c.fill();
-    c.strokeStyle = "#dcefe5"; c.lineWidth = 2; c.stroke();
-    const cx = gx + gw * 0.27, cy = gy + gh * 0.42, r = Math.min(gw, gh) * 0.2, pr = 0.72 + 0.08 * Math.sin(t * 1.2);
-    c.lineWidth = r * 0.28; c.lineCap = "round";
-    c.strokeStyle = "#dff1e8"; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.stroke();
-    c.strokeStyle = "#1f9d6b"; c.beginPath(); c.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pr); c.stroke();
-    c.fillStyle = "#0f2f24"; c.textAlign = "center"; c.font = F(r * 0.6, 700); c.fillText(Math.round(pr * 100) + "%", cx, cy + r * 0.2);
-    c.fillStyle = "#46705f"; c.font = F(gh * 0.055, 500); c.fillText("Weekly goal", cx, cy + r + gh * 0.1);
-    for (let i = 0; i < 4; i++) {
-      const bh = gh * (0.18 + 0.16 * (0.5 + 0.5 * Math.sin(t * 1.4 + i * 1.3)));
-      c.fillStyle = ["#9fdcc0", "#6cc9a2", "#3db384", "#1f9d6b"][i];
-      rr(c, gx + gw * 0.56 + i * gw * 0.1, gy + gh * 0.66 - bh, gw * 0.07, bh, 4); c.fill();
-    }
-    c.fillStyle = "#e6f6ee"; rr(c, gx + gw * 0.07, gy + gh * 0.8, gw * 0.86, gh * 0.13, gh * 0.065); c.fill();
-    c.fillStyle = "#12382b"; c.textAlign = "left"; c.font = F(gh * 0.06, 600); c.fillText("✦ Recommended: Algebra II", gx + gw * 0.12, gy + gh * 0.885);
+    c.strokeStyle = "#dfe2ff"; c.lineWidth = 2; c.stroke();
+    // two routes drawn between cities, with a dot travelling along the fastest one
+    const pts = [[0.14, 0.62], [0.4, 0.28], [0.7, 0.46], [0.86, 0.2]];
+    c.lineWidth = gh * 0.012; c.lineCap = "round";
+    ["#ffb23d", "#6b5bff"].forEach((cl, k) => {
+      c.strokeStyle = cl; c.beginPath();
+      pts.forEach(([px, py], i) => { const x = gx + gw * px, y = gy + gh * (py + (k ? 0.1 : 0) * (i % 2 ? -1 : 1)); i ? c.lineTo(x, y) : c.moveTo(x, y); });
+      c.stroke();
+    });
+    pts.forEach(([px, py]) => { c.fillStyle = "#12163a"; c.beginPath(); c.arc(gx + gw * px, gy + gh * py, gh * 0.02, 0, 7); c.fill(); });
+    const k = (t * 0.18) % 1, i = Math.min(2, Math.floor(k * 3)), f = k * 3 - i;
+    const x = gx + gw * (pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f), y = gy + gh * (pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f);
+    c.fillStyle = "#6b5bff"; c.beginPath(); c.arc(x, y, gh * 0.028, 0, 7); c.fill();
+    c.fillStyle = "#eceaff"; rr(c, gx + gw * 0.06, gy + gh * 0.78, gw * 0.88, gh * 0.15, gh * 0.06); c.fill();
+    c.fillStyle = "#12163a"; c.textAlign = "left"; c.font = F(gh * 0.055, 600); c.fillText("✦ Fastest: RRTS · 52 min · ₹90", gx + gw * 0.1, gy + gh * 0.875);
   },
   venom(c, w, h, t, wide) {
     const A = areas(w, h, wide), col = { head: "#fff", accent: "#ff5a5a", sub: "#9aa3ad", btn: "#ff4d4d", btnText: "#fff" };
@@ -358,27 +359,25 @@ const DESIGNS = {
     c.fillStyle = "rgba(255,90,90,0.18)"; rr(c, gx + gw * 0.06, gy + gh * 0.87, gw * 0.5, gh * 0.08, gh * 0.04); c.fill();
     c.fillStyle = "#ff8a8a"; c.font = F(gh * 0.045, 600); c.fillText("● High risk · Tower 14", gx + gw * 0.09, gy + gh * 0.925);
   },
-  emotion(c, w, h, t, wide) {
-    const A = areas(w, h, wide), col = { head: "#fff", accent: "#ffd6a5", sub: "rgba(255,255,255,0.78)", btn: "#ffd6a5", btnText: "#2b2358" };
-    const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#2b2358"); g.addColorStop(1, "#7a5bb0");
-    c.fillStyle = g; c.fillRect(0, 0, w, h);
-    nav(c, A, w, "Reflect", col, (x, y, r) => { c.strokeStyle = "#ffd6a5"; c.lineWidth = 3; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); c.beginPath(); c.arc(x, y, r * 0.45, 0, 7); c.stroke(); });
-    hero(c, A, ["Understand", "what you feel."], ["Write a reflection — get your", "emotion, intensity & next step."], "Reflect now →", col);
+  jeevraksha(c, w, h, t, wide) {
+    const A = areas(w, h, wide), col = { head: "#10261d", accent: "#16794f", sub: "#5b6f66", btn: "#f27a1a", btnText: "#fff" };
+    c.fillStyle = "#f4fbf7"; c.fillRect(0, 0, w, h);
+    nav(c, A, w, "JeevRaksha", col, (x, y, r) => { c.fillStyle = "#16794f"; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.fillStyle = "#f4fbf7"; c.beginPath(); c.arc(x - r * 0.3, y - r * 0.25, r * 0.16, 0, 7); c.arc(x + r * 0.3, y - r * 0.25, r * 0.16, 0, 7); c.arc(x, y + r * 0.3, r * 0.32, 0, 7); c.fill(); });
+    hero(c, A, ["Every animal", "in need."], ["Report in a minute. The nearest", "verified rescuer is alerted."], "Report an animal →", col);
     const { gx, gy, gw, gh } = A;
-    c.fillStyle = "rgba(255,255,255,0.13)"; rr(c, gx, gy, gw, gh, gh * 0.07); c.fill();
-    c.fillStyle = "rgba(255,255,255,0.85)"; c.textAlign = "left"; c.font = F(gh * 0.052, 400);
-    c.fillText("“Today was overwhelming, but", gx + gw * 0.06, gy + gh * 0.13);
-    c.fillText("I made it through…”", gx + gw * 0.06, gy + gh * 0.205);
-    [["Anxiety", 0.62, "#ff9aa2"], ["Calm", 0.24, "#9be7ff"], ["Hope", 0.14, "#ffd6a5"]].forEach(([n, v, cl], i) => {
-      const y = gy + gh * (0.3 + i * 0.14), vv = v * (0.94 + 0.06 * Math.sin(t * 1.4 + i * 1.7));
-      c.fillStyle = "#fff"; c.font = F(gh * 0.045, 500); c.fillText(n, gx + gw * 0.06, y + gh * 0.04);
-      c.fillStyle = "rgba(255,255,255,0.15)"; rr(c, gx + gw * 0.3, y, gw * 0.5, gh * 0.05, 5); c.fill();
-      c.fillStyle = cl; rr(c, gx + gw * 0.3, y, gw * 0.5 * (vv / 0.62), gh * 0.05, 5); c.fill();
-      c.fillStyle = "#fff"; c.fillText(Math.round(vv * 100) + "%", gx + gw * 0.84, y + gh * 0.04);
-    });
-    c.fillStyle = "#ffd6a5"; rr(c, gx + gw * 0.06, gy + gh * 0.76, gw * 0.88, gh * 0.17, gh * 0.06); c.fill();
-    c.fillStyle = "#2b2358"; c.font = F(gh * 0.05, 600); c.fillText("Try: 5-minute breathing", gx + gw * 0.1, gy + gh * 0.84);
-    c.font = F(gh * 0.04, 500); c.fillText("confidence 91%", gx + gw * 0.1, gy + gh * 0.895);
+    c.fillStyle = "#e3f1e9"; rr(c, gx, gy, gw, gh, gh * 0.07); c.fill();
+    c.strokeStyle = "#c6dfd1"; c.lineWidth = 2; c.stroke();
+    c.strokeStyle = "#cfe5d8"; c.lineWidth = 1;
+    for (let i = 1; i < 6; i++) { c.beginPath(); c.moveTo(gx + gw * i / 6, gy); c.lineTo(gx + gw * i / 6, gy + gh); c.moveTo(gx, gy + gh * i / 6); c.lineTo(gx + gw, gy + gh * i / 6); c.stroke(); }
+    const a = [gx + gw * 0.25, gy + gh * 0.7], b = [gx + gw * 0.72, gy + gh * 0.3];
+    c.strokeStyle = "#16794f"; c.lineWidth = gh * 0.014; c.setLineDash([gh * 0.03, gh * 0.025]); c.lineDashOffset = -t * 20;
+    c.beginPath(); c.moveTo(a[0], a[1]); c.quadraticCurveTo(gx + gw * 0.3, gy + gh * 0.25, b[0], b[1]); c.stroke(); c.setLineDash([]);
+    const pulse = 1 + 0.25 * Math.sin(t * 3);
+    c.fillStyle = "rgba(242,122,26,0.25)"; c.beginPath(); c.arc(b[0], b[1], gh * 0.06 * pulse, 0, 7); c.fill();
+    c.fillStyle = "#f27a1a"; c.beginPath(); c.arc(b[0], b[1], gh * 0.028, 0, 7); c.fill();
+    c.fillStyle = "#16794f"; c.beginPath(); c.arc(a[0], a[1], gh * 0.028, 0, 7); c.fill();
+    c.fillStyle = "#fff"; rr(c, gx + gw * 0.06, gy + gh * 0.8, gw * 0.88, gh * 0.13, gh * 0.05); c.fill();
+    c.fillStyle = "#10261d"; c.textAlign = "left"; c.font = F(gh * 0.052, 600); c.fillText("Nearest NGO alerted · ETA 8 min", gx + gw * 0.1, gy + gh * 0.88);
   },
 };
 
