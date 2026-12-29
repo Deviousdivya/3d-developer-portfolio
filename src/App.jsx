@@ -9,6 +9,7 @@ import Contact from "./sections/Contact";
 import { profile, socials } from "./data";
 import ScreenForm from "./components/ScreenForm";
 import Intro from "./components/Intro";
+import CollabPrompt from "./components/CollabPrompt";
 import { startSmoothScroll } from "./smooth";
 
 // The 3D scene (three.js + post-processing) is the heavy part of the page. It is loaded as its own chunk and mounted
@@ -39,6 +40,7 @@ export default function App() {
       <div className="vignette" />
       <ScreenForm />
       <Navbar />
+      {introDone && <CollabPrompt />}
       <main className="content">
         <Hero go={introDone} />
         <About />
