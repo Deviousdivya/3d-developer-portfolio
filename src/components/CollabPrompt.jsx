@@ -8,6 +8,16 @@ export default function CollabPrompt() {
   const subject = encodeURIComponent("Let's collaborate");
   const closeRef = useRef(null);
 
+  // Offer it once per visit, after the visitor has had time to look around (never again once they have seen it)
+  useEffect(() => {
+    if (sessionStorage.getItem("collab-seen")) return;
+    const id = window.setTimeout(() => {
+      sessionStorage.setItem("collab-seen", "1");
+      setOpen(true);
+    }, 45000);
+    return () => window.clearTimeout(id);
+  }, []);
+
   // Escape closes the card, and focus moves into it so keyboard users land on the close button
   useEffect(() => {
     if (!open) return;
@@ -19,7 +29,7 @@ export default function CollabPrompt() {
 
   return (
     <>
-      <button type="button" className="collab-pill" onClick={() => setOpen(true)} aria-haspopup="dialog">
+      <button type="button" className="collab-pill" onClick={() => { sessionStorage.setItem("collab-seen", "1"); setOpen(true); }} aria-haspopup="dialog">
         <span aria-hidden="true">🤝</span> Let&rsquo;s collaborate
       </button>
       {open && (
