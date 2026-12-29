@@ -476,7 +476,9 @@ export function drawDash(ctx, t, w, h) {
   ctx.fillRect(110, 9, 280, 22);
   ctx.fillStyle = "#8b9bb2";
   ctx.font = "12px 'JetBrains Mono', monospace";
-  ctx.fillText("smartroots · analytics", 122, 25);
+  // the laptop follows the projects: its tab shows whichever one is up (TripWise, JeevRaksha ...), switching every few seconds
+  const shown = projects[Math.floor(t / 6) % projects.length];
+  ctx.fillText((shown.title.toLowerCase().replace(/\s+/g, "") + " · analytics").slice(0, 30), 122, 25);
   // tiles
   const tiles = [["REQUESTS", 12400 + Math.floor(t * 37) % 900], ["LATENCY ms", 38 + Math.floor(6 * Math.sin(t))], ["UPTIME %", 99.98]];
   tiles.forEach(([k, v], i) => {
