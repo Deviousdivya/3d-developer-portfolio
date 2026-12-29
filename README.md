@@ -225,6 +225,8 @@ Measured on an integrated Intel UHD GPU at 1440x810 with a 1.5 pixel ratio, scro
 
 - Edit **`src/data.js`** for text, skills, projects, experience and links.
 - To change a project's preview, replace its screenshots in **`public/projects/`** (desktop `*-desk.webp` at about 1120 px wide, phone-width full page `*-tall.webp` at 512 px wide, which is the width of the monitor texture).
+- The tall (`*-tall.webp`) captures should be no more than about 7,800 px high so they fit in a GPU texture. The laptop tab and the project tabs along the portrait monitor read the same `projects` list, so a new entry shows up everywhere.
+- Your location is `profile.location`; the nav bar shows the part before the comma.
 - Camera stops for each section live in **`src/three/keyframes.js`**.
 - To update the downloadable resume, replace **`public/Divya_Bharat_Resume.pdf`** (keep the same file name).
 
