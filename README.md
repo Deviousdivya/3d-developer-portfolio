@@ -63,6 +63,8 @@ The monitors do real work. Clicking a project shows a screenshot of that project
 - **🖼️ Real project previews**: click a project card and its live UI opens on the 3D monitor. Desktop screenshots fill the monitor and phone-width full-page captures scroll on the portrait screen.
 - **✉️ Contact form on the monitor**: the last page flies the camera to a screen where the form lives. A looping 3D mouse clicks the Send button, and messages arrive in the inbox through Resend with *reply-to* set to the visitor.
 - **📱 Responsive by design**: separate camera framing for phones and laptops, and the form moves to the portrait monitor on small screens.
+- **➕ Visit more**: the project list ends with a card that opens my GitHub repositories, and the laptop on the desk follows whichever project is showing, with a caption pointing to GitHub.
+- **🤝 Collaborate prompt**: a small pill in the corner (and a one-time prompt after 45 seconds) opens a card with email, LinkedIn, GitHub, a copy-email button and a shortcut to the contact form on the monitor.
 - **📄 Download resume**: one click from the navigation bar, hero, contact bar and footer.
 - **🧠 Skills with intent**: a dedicated *Scraping & OCR* group, a *DevOps & tools* group (Docker, Git, GitHub) and featured work such as BidVeda's Partial Builder.
 - **🖥️ Boot intro**: the page opens on a desktop monitor that powers on, runs a boot log and a sign-in page, then shows a welcome portrait. The 3D scene loads in the background during the intro, and the view pushes into the screen as the landing page arrives. It can be skipped.
