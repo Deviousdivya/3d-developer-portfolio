@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import Reveal from "../components/Reveal";
-import { projects } from "../data";
+import { profile, projects } from "../data";
 // The 3D modules are imported on demand so this section does not pull three.js into the first load.
 const setSelected = (v) => import("../three/keyframes").then(({ world }) => { world.selected = v; });
 
@@ -73,6 +73,23 @@ export default function Projects() {
               </article>
             </Reveal>
           ))}
+          <Reveal delay={0.05} y={22}>
+            <a className="work work-more" href={profile.repos} target="_blank" rel="noreferrer">
+              <div className="work-more-mark" aria-hidden="true">+</div>
+              <div className="work-text">
+                <h3>Visit more</h3>
+                <p className="work-tag">More projects on GitHub</p>
+                <p className="work-blurb">
+                  Smart-roots, Emotional Intelligence System, UPI fraud detection, SpaceShare and more live in my repositories, with the
+                  code and a short write-up for each.
+                </p>
+                <p className="work-links">
+                  <span>github.com/{profile.handle}</span>
+                  <span className="work-more-go">See all repositories &rarr;</span>
+                </p>
+              </div>
+            </a>
+          </Reveal>
         </div>
       </div>
     </section>
