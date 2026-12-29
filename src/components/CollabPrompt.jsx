@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { profile, socials } from "../data";
 
 // A small "let's work together" prompt: a pill button in the corner that opens a card with the quickest ways to get in touch.
@@ -6,6 +6,16 @@ export default function CollabPrompt() {
   const [open, setOpen] = useState(false);
   const linkedin = socials.find((s) => s.name === "LinkedIn");
   const subject = encodeURIComponent("Let's collaborate");
+  const closeRef = useRef(null);
+
+  // Escape closes the card, and focus moves into it so keyboard users land on the close button
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    closeRef.current?.focus();
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
     <>
@@ -15,7 +25,7 @@ export default function CollabPrompt() {
       {open && (
         <div className="collab-backdrop" onClick={() => setOpen(false)}>
           <div className="collab-card" role="dialog" aria-modal="true" aria-labelledby="collab-title" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="collab-close" onClick={() => setOpen(false)} aria-label="Close">&times;</button>
+            <button type="button" ref={closeRef} className="collab-close" onClick={() => setOpen(false)} aria-label="Close">&times;</button>
             <h2 id="collab-title">Want to collaborate or connect?</h2>
             <p>I&rsquo;m open to internships, entry-level roles and interesting side projects. Pick whichever is easiest for you.</p>
             <div className="collab-actions">
