@@ -517,6 +517,17 @@ export function drawDash(ctx, t, w, h) {
   ctx.lineTo(346, 386);
   ctx.fillStyle = rgba(0.12);
   ctx.fill();
+  // caption strip: what is on the laptop right now, and where the rest of the work lives
+  ctx.fillStyle = "#111925";
+  ctx.fillRect(0, 400, w, h - 400);
+  ctx.font = "11px 'JetBrains Mono', monospace";
+  ctx.textAlign = "left";
+  ctx.fillStyle = A;
+  ctx.fillText(("▶ " + shown.tag).slice(0, 52), 20, 414);
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#6b7a90";
+  ctx.fillText("more at github.com/Deviousdivya →", w - 16, 414);
+  ctx.textAlign = "left";
 }
 
 /* ---------- falling code on the back wall ---------- */
