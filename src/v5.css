@@ -252,3 +252,15 @@ body { font-family: var(--sans); font-weight: 500; color: var(--paper); }
 /* the page content waits for the intro, then arrives */
 .topbar { transition: opacity 0.9s ease 0.2s; }
 .pre-intro .topbar { opacity: 0; }
+
+/* "Visit more" row at the end of the project list */
+.work-more { display: grid; grid-template-columns: minmax(0, 0.9fr) 1.1fr; gap: 20px; align-items: center; text-decoration: none; color: inherit; cursor: pointer; }
+.work-more-mark {
+  aspect-ratio: 16 / 10; display: grid; place-items: center; border-radius: 3px; font-size: 3.4rem; font-weight: 300; color: var(--amber);
+  border: 1px dashed var(--rule); background: rgba(154, 165, 255, 0.05); transition: transform 0.3s, background 0.3s;
+}
+.work-more:hover .work-more-mark { transform: scale(1.02); background: rgba(154, 165, 255, 0.12); }
+.work-more .work-more-go { color: var(--amber); margin-left: auto; }
+.work-more:hover .work-more-go { text-decoration: underline; }
+.work-more:focus-visible { outline: 1px dashed var(--amber); outline-offset: 2px; }
+@media (max-width: 760px) { .work-more { grid-template-columns: 1fr; gap: 12px; } .work-more-mark { aspect-ratio: 16 / 6; } }
