@@ -7,7 +7,7 @@ const canvas = (w, h) => {
   const c = document.createElement("canvas");
   c.width = w;
   c.height = h;
-  return [c, c.getContext("2d")];
+  return [c, c.getContext("2d", { willReadFrequently: true })];
 };
 const rng = (seed) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const tex = (c, srgb = false, repeat) => {
@@ -21,7 +21,7 @@ const tex = (c, srgb = false, repeat) => {
 // height canvas -> tangent-space normal map (Sobel, wrapping at the edges so it tiles)
 export function normalFromHeight(src, strength = 2) {
   const w = src.width, h = src.height;
-  const d = src.getContext("2d").getImageData(0, 0, w, h).data;
+  const d = src.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, w, h).data;
   const [c, x] = canvas(w, h);
   const out = x.createImageData(w, h);
   const H = (i, j) => d[(((j + h) % h) * w + ((i + w) % w)) * 4] / 255;
@@ -45,7 +45,7 @@ export function normalFromHeight(src, strength = 2) {
 // grey height canvas -> roughness canvas (pores and low spots are rougher, polished ridges are smoother)
 function roughnessFromHeight(src, lo = 0.32, hi = 0.72) {
   const w = src.width, h = src.height;
-  const d = src.getContext("2d").getImageData(0, 0, w, h).data;
+  const d = src.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, w, h).data;
   const [c, x] = canvas(w, h);
   const out = x.createImageData(w, h);
   for (let i = 0; i < w * h; i++) {
@@ -150,7 +150,7 @@ export function plasterMaps() {
     h.fillStyle = r() > 0.5 ? "rgba(255,255,255,0.10)" : "rgba(0,0,0,0.12)";
     h.fillRect(r() * W, r() * H, 1.5, 1.5);
   }
-  return { height: tex(hc), normal: tex(normalFromHeight(hc, 3.2)), roughness: tex(roughnessFromHeight(hc, 0.82, 1.0)) };
+  return { height: tex(hc), normal: tex(normalFromHeight(hc, 1.1)), roughness: tex(roughnessFromHeight(hc, 0.82, 1.0)) };
 }
 
 /* ---------- polished concrete floor (tiles seamlessly) ---------- */
@@ -169,5 +169,5 @@ export function floorMaps() {
     h.fillStyle = g;
     h.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
   }
-  return { normal: tex(normalFromHeight(hc, 1.6), false, [14, 14]), roughness: tex(roughnessFromHeight(hc, 0.3, 0.75), false, [14, 14]) };
+  return { normal: tex(normalFromHeight(hc, 0.7), false, [14, 14]), roughness: tex(roughnessFromHeight(hc, 0.3, 0.75), false, [14, 14]) };
 }

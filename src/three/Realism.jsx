@@ -22,7 +22,7 @@ float noise(vec2 p) {
 
 /* ---------- the window: a real opening onto the animated sky, with a frame, mullions and a sill ---------- */
 function SkyWindow() {
-  const mat = useMemo(() => skyMaterial(1), []);
+  const mat = useMemo(() => skyMaterial(0.85), []);
   const { w, h } = WINDOW;
   const frame = <meshStandardMaterial color="#0c0e13" metalness={0.7} roughness={0.42} />;
   const t = 0.07;
@@ -50,7 +50,7 @@ function LightShafts({ count = 5, length = 8.5 }) {
   const mat = useMemo(
     () =>
       new THREE.ShaderMaterial({
-        uniforms: { uTime: sky.uTime, uColor: { value: new THREE.Color(1.0, 0.72, 0.42) }, uIntensity: { value: 0.085 } },
+        uniforms: { uTime: sky.uTime, uColor: { value: new THREE.Color(1.0, 0.72, 0.42) }, uIntensity: { value: 0.12 } },
         vertexShader: /* glsl */ `
           varying vec2 vUv;
           void main() {

@@ -181,14 +181,14 @@ function Room() {
     <group>
       <mesh rotation-x={-Math.PI / 2} position={[0, FLOOR_Y, 0]} receiveShadow>
         <planeGeometry args={[60, 60]} />
-        <meshPhysicalMaterial color="#0d1015" metalness={0.3} roughness={1} roughnessMap={floor.roughness} normalMap={floor.normal} normalScale={[0.5, 0.5]} clearcoat={0.5} clearcoatRoughness={0.18} />
+        <meshPhysicalMaterial color="#0d1015" metalness={0.3} roughness={1} roughnessMap={floor.roughness} normalMap={floor.normal} normalScale={[0.35, 0.35]} clearcoat={0.5} clearcoatRoughness={0.18} />
       </mesh>
       {/* plaster wall: the same dark gradient as before (as emission), now with real relief that the lamp and sun rake across */}
       <mesh position={[0, 2, -3.6]} receiveShadow>
         <planeGeometry args={[26, 11, seg[0], seg[1]]} />
         <meshStandardMaterial
           color="#1a1f28" emissive="#ffffff" emissiveMap={wall} emissiveIntensity={0.82} roughness={1} roughnessMap={plaster.roughness}
-          normalMap={plaster.normal} normalScale={[0.9, 0.9]} displacementMap={plaster.height} displacementScale={0.05} displacementBias={-0.05}
+          normalMap={plaster.normal} normalScale={[0.35, 0.35]} displacementMap={plaster.height} displacementScale={0.03} displacementBias={-0.03}
         />
       </mesh>
       {/* soft bias light behind the display */}
@@ -207,7 +207,7 @@ function Room() {
       <mesh rotation-x={-Math.PI / 2} position={[0, 0.0008, 0]} receiveShadow>
         <planeGeometry args={[7.56, 2.66, COMPACT ? 1 : 300, COMPACT ? 1 : 104]} />
         <meshPhysicalMaterial
-          map={wood.map} roughness={1} roughnessMap={wood.roughness} normalMap={wood.normal} normalScale={[1.1, 1.1]}
+          map={wood.map} roughness={1} roughnessMap={wood.roughness} normalMap={wood.normal} normalScale={[0.7, 0.7]}
           displacementMap={wood.height} displacementScale={0.0016} displacementBias={-0.0008}
           clearcoat={0.7} clearcoatRoughness={1} clearcoatRoughnessMap={wood.smudge}
         />

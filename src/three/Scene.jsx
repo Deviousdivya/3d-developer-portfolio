@@ -1,8 +1,10 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { takeOverScroll, releaseScroll, tickSmoothScroll } from "../smooth";
-import { Suspense, useEffect, useRef } from "react";
-import { EffectComposer, Bloom, Vignette, ToneMapping } from "@react-three/postprocessing";
-import { ToneMappingMode } from "postprocessing";
+import { Suspense, useEffect, useMemo, useRef } from "react";
+import { EffectComposer, Bloom, Vignette, ToneMapping, N8AO, Noise } from "@react-three/postprocessing";
+import { ToneMappingMode, BlendFunction } from "postprocessing";
+import * as THREE from "three";
+import { GradeEffect, MotionBlurEffect } from "./grade";
 import Desk from "./Desk";
 import { world, sampleScroll, blendWorld, KEYFRAMES } from "./keyframes";
 
@@ -48,6 +50,50 @@ function Director() {
       const lbl = document.getElementById("hud-label");
       if (lbl) lbl.textContent = `~/${KEYFRAMES[world.index].id} — ${KEYFRAMES[world.index].label}`;
     }
+  });
+  return null;
+}
+
+
+// Screen-space realism: ambient occlusion, camera motion blur and the colour grade.
+// A small governor watches the frame time and drops the costliest extras (AO first, then blur and grain) on a machine
+// that cannot hold about 40 fps, so the extra realism never turns into a laggy scroll.
+const quality = { ao: !COMPACT, blur: true, grain: true };
+
+function PostDriver({ aoRef, blur, grain }) {
+  const camera = useThree((st) => st.camera);
+  const prev = useRef({ p: new THREE.Vector3(), has: false, sx: 0, sy: 0, n: 0, t: 0, bad: 0 });
+  const probe = useMemo(() => new THREE.Vector3(0, 0.7, 0), []);
+  useFrame((_, dt) => {
+    const s = prev.current;
+    // frame-time governor, measured over ~1.5 s windows
+    s.n++; s.t += dt;
+    if (s.t > 1.5) {
+      const avg = s.t / s.n;
+      s.bad = avg > 0.026 ? s.bad + 1 : 0;
+      if (s.bad >= 2) {
+        if (quality.ao) quality.ao = false;
+        else if (quality.blur) { quality.blur = false; quality.grain = false; }
+        s.bad = 0;
+      }
+      s.n = 0; s.t = 0;
+    }
+    // AO is skipped while the page is flying past: nobody sees it, and it frees the GPU exactly when it is busiest
+    const ao = aoRef.current;
+    if (ao) ao.enabled = quality.ao && Math.abs(world.vel) < 1600;
+    if (grain.current) grain.current.blendMode.opacity.value = quality.grain ? 0.32 : 0;
+    // motion blur: how far the centre of the desk slid across the screen since the last frame
+    probe.set(0, 0.7, 0).project(camera);
+    let sx = 0, sy = 0;
+    if (s.has && quality.blur) {
+      sx = (probe.x - s.sx) * 0.5;
+      sy = (probe.y - s.sy) * 0.5;
+      const m = Math.hypot(sx, sy), cap = 0.035;
+      if (m > cap) { sx *= cap / m; sy *= cap / m; }
+      if (m < 0.0012) { sx = sy = 0; } // ignore the tiny idle camera sway
+    }
+    s.sx = probe.x; s.sy = probe.y; s.has = true;
+    blur.setShift(sx * 1.4, sy * 1.4);
   });
   return null;
 }
@@ -164,6 +210,10 @@ function Warmup({ composerRef }) {
 
 export default function Scene() {
   const composerRef = useRef(null);
+  const aoRef = useRef(null);
+  const grainRef = useRef(null);
+  const blurFx = useMemo(() => new MotionBlurEffect(), []);
+  const gradeFx = useMemo(() => new GradeEffect(), []);
   useEffect(() => {
     const onMove = (e) => {
       world.mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
@@ -192,10 +242,15 @@ export default function Scene() {
         <Suspense fallback={null}>
           <Desk />
           <Warmup composerRef={composerRef} />
+          <PostDriver aoRef={aoRef} blur={blurFx} grain={grainRef} />
           <EffectComposer ref={composerRef} multisampling={COMPACT ? 0 : 4}>
+            {!COMPACT && <N8AO ref={aoRef} aoRadius={0.55} distanceFalloff={1.2} intensity={2.2} quality="low" halfRes color="#05070c" />}
             <Bloom intensity={0.4} luminanceThreshold={0.92} luminanceSmoothing={0.25} mipmapBlur />
+            <primitive object={blurFx} />
+            <primitive object={gradeFx} />
             <Vignette offset={0.28} darkness={0.5} />
             <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+            <Noise ref={grainRef} premultiply blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.32} />
           </EffectComposer>
         </Suspense>
       </Canvas>

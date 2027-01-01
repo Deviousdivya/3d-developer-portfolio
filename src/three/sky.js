@@ -46,8 +46,8 @@ vec3 skyColor(vec3 d) {
   vec3 zenith = vec3(0.05, 0.14, 0.40);
   vec3 mid = vec3(0.30, 0.50, 0.80);
   vec3 horizon = vec3(1.05, 0.62, 0.34);
-  vec3 col = mix(horizon, mid, smoothstep(0.0, 0.32, h));
-  col = mix(col, zenith, smoothstep(0.25, 0.95, h));
+  vec3 col = mix(horizon, mid, smoothstep(0.0, 0.16, h));
+  col = mix(col, zenith, smoothstep(0.2, 0.8, h));
   float sd = max(dot(d, normalize(uSunDir)), 0.0);
   col += vec3(1.0, 0.55, 0.22) * pow(sd, 6.0) * 0.55;          // wide warm glow
   col += vec3(1.0, 0.8, 0.5) * pow(sd, 64.0) * 1.6;            // tight halo
