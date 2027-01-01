@@ -1,7 +1,8 @@
 import { useFrame, useLoader, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import Atmosphere from "./Realism";
+import { woodMaps, plasterMaps, floorMaps } from "./maps";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { world, inView } from "./keyframes";
 import { drawMain, drawTerm, drawDash } from "./screens";
@@ -54,6 +55,8 @@ const blackGlass = <meshPhysicalMaterial color="#040506" roughness={0.1} clearco
 const leather = <meshPhysicalMaterial color="#16171b" roughness={0.58} sheen={1} sheenRoughness={0.5} sheenColor="#4a4d55" />;
 const rubber = <meshStandardMaterial color="#101114" roughness={0.9} />;
 
+const COMPACT = typeof window !== "undefined" && window.innerWidth <= 860;
+
 /* A canvas texture that redraws itself a few times a second, and not at all while its screen is out of view. */
 let screenCount = 0; // gives each screen its own upload slot
 function useScreen(w, h, draw, fps = 20, bounds, k = 1.5) {
@@ -82,30 +85,6 @@ function useScreen(w, h, draw, fps = 20, bounds, k = 1.5) {
     o.tex.needsUpdate = true;
   });
   return o.tex;
-}
-
-function woodTexture() {
-  const c = document.createElement("canvas");
-  c.width = 1024;
-  c.height = 512;
-  const x = c.getContext("2d");
-  x.fillStyle = "#5a3f2b";
-  x.fillRect(0, 0, 1024, 512);
-  let seed = 11;
-  const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  for (let i = 0; i < 220; i++) {
-    const y = r() * 512, a = r() * 0.16;
-    x.strokeStyle = r() > 0.5 ? `rgba(20,10,4,${a})` : `rgba(210,160,110,${a * 0.7})`;
-    x.lineWidth = 0.6 + r() * 2.2;
-    x.beginPath();
-    x.moveTo(0, y);
-    for (let px = 0; px <= 1024; px += 64) x.lineTo(px, y + Math.sin(px * 0.01 + i) * (2 + r() * 4));
-    x.stroke();
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
-  return t;
 }
 
 function softTexture(inner = "rgba(255,255,255,0.9)") {
@@ -153,15 +132,7 @@ function CameraRig() {
 
 /* ---------- lighting + reflections ---------- */
 function Lights() {
-  const { gl, scene } = useThree();
   const cursor = useRef();
-  useEffect(() => {
-    const pm = new THREE.PMREMGenerator(gl);
-    const env = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environment = env;
-    scene.environmentIntensity = 0.55;
-    return () => { scene.environment = null; env.dispose(); pm.dispose(); };
-  }, [gl, scene]);
   useFrame(() => {
     const m = world.mouse;
     cursor.current.position.set(m.x * 4.2 + world.look.x * 0.6, 1.5 - m.y * 1.5, 3.2);
@@ -181,7 +152,10 @@ function Lights() {
 
 /* ---------- room: floor, wall, desk ---------- */
 function Room() {
-  const wood = useMemo(woodTexture, []);
+  const wood = useMemo(woodMaps, []);
+  const plaster = useMemo(plasterMaps, []);
+  const floor = useMemo(floorMaps, []);
+  const seg = COMPACT ? [1, 1] : [160, 70];
   const wall = useMemo(() => {
     const c = document.createElement("canvas");
     c.width = 512;
@@ -207,11 +181,15 @@ function Room() {
     <group>
       <mesh rotation-x={-Math.PI / 2} position={[0, FLOOR_Y, 0]} receiveShadow>
         <planeGeometry args={[60, 60]} />
-        <meshStandardMaterial color="#0d1015" metalness={0.3} roughness={0.55} />
+        <meshPhysicalMaterial color="#0d1015" metalness={0.3} roughness={1} roughnessMap={floor.roughness} normalMap={floor.normal} normalScale={[0.5, 0.5]} clearcoat={0.5} clearcoatRoughness={0.18} />
       </mesh>
-      <mesh position={[0, 2, -3.6]}>
-        <planeGeometry args={[26, 11]} />
-        <meshBasicMaterial map={wall} toneMapped={false} />
+      {/* plaster wall: the same dark gradient as before (as emission), now with real relief that the lamp and sun rake across */}
+      <mesh position={[0, 2, -3.6]} receiveShadow>
+        <planeGeometry args={[26, 11, seg[0], seg[1]]} />
+        <meshStandardMaterial
+          color="#1a1f28" emissive="#ffffff" emissiveMap={wall} emissiveIntensity={0.82} roughness={1} roughnessMap={plaster.roughness}
+          normalMap={plaster.normal} normalScale={[0.9, 0.9]} displacementMap={plaster.height} displacementScale={0.05} displacementBias={-0.05}
+        />
       </mesh>
       {/* soft bias light behind the display */}
       <sprite ref={glow} position={[0, 1.0, -1.15]} scale={[4.6, 2.3, 1]}>
@@ -222,8 +200,18 @@ function Room() {
 
       {/* desk */}
       <RBox args={[7.6, 0.07, 2.7, 0.02]} position={[0, -0.035, 0]} castShadow receiveShadow>
-        <meshPhysicalMaterial map={wood} roughness={0.5} clearcoat={0.25} clearcoatRoughness={0.4} />
+        <meshPhysicalMaterial map={wood.map} roughness={0.5} clearcoat={0.25} clearcoatRoughness={0.4} />
       </RBox>
+      {/* the desk surface: a finely tessellated skin with true displacement for the grain, plus normal, roughness and a
+          smudged clear-coat lacquer on top */}
+      <mesh rotation-x={-Math.PI / 2} position={[0, 0.0008, 0]} receiveShadow>
+        <planeGeometry args={[7.56, 2.66, COMPACT ? 1 : 300, COMPACT ? 1 : 104]} />
+        <meshPhysicalMaterial
+          map={wood.map} roughness={1} roughnessMap={wood.roughness} normalMap={wood.normal} normalScale={[1.1, 1.1]}
+          displacementMap={wood.height} displacementScale={0.0016} displacementBias={-0.0008}
+          clearcoat={0.7} clearcoatRoughness={1} clearcoatRoughnessMap={wood.smudge}
+        />
+      </mesh>
       {[-3.5, 3.5].map((x) => (
         <RBox key={x} args={[0.1, 2.4, 2.3, 0.02]} position={[x, FLOOR_Y / 2, 0]} castShadow>
           {graphite}
@@ -967,6 +955,7 @@ export default function Desk() {
       <CameraRig />
       <Lights />
       <Room />
+      <Atmosphere />
       <Monitor w={2.2} h={0.95} pos={[0, 0, -0.55]} tex={main} glow={4} formKey="main" formW={1100} />
       <Monitor w={0.9} h={1.4} pos={[-1.95, 0, -0.35]} rot={[0, 0.5, 0]} tex={term} glow={2} formKey="term" formW={450} />
       <Laptop pos={[2.5, 0, 0.25]} rot={[0, -0.5, 0]} />

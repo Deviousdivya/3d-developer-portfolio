@@ -125,7 +125,7 @@ function Warmup({ composerRef }) {
       scene.traverse((o) => {
         const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
         mats.forEach((m) =>
-          ["map", "normalMap", "roughnessMap", "emissiveMap"].forEach((k) => {
+          ["map", "normalMap", "roughnessMap", "emissiveMap", "displacementMap", "clearcoatRoughnessMap"].forEach((k) => {
             const t = m[k];
             if (t && !seen.has(t)) {
               seen.add(t);
